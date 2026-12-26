@@ -149,11 +149,19 @@ p{ margin:0; }
 .live{ position:fixed; inset:0; z-index:40; background:#081120; }
 .live-grid{ position:relative; height:100%; display:flex; flex-direction:column; min-height:0; }
 
-.stage{ position:relative; flex:0 0 auto; height:40dvh; min-height:230px; background:#081120; overflow:hidden; }
-.live.mode-both .stage{ height:32dvh; }
+/* 카메라 화면은 잘리지 않게 contain(전체가 보임). 실제 휴대폰은 주소창·내비게이션 때문에
+   세로가 짧으므로(≈700px) 카메라 높이를 화면 높이에 맞춰 줄여 카드·버튼이 다 들어오게 합니다. */
+.stage{ position:relative; flex:0 0 auto; height:min(54dvh, calc(100dvh - 406px)); min-height:270px; background:#081120; overflow:hidden; }
+.live.mode-both .stage{ height:min(46dvh, calc(100dvh - 456px)); min-height:220px; }
+.live.stage-big .stage{ height:68dvh; }
+.live.mode-both.stage-big .stage{ height:60dvh; }
+@media (max-height: 660px){
+  .stage{ min-height:240px; }
+  .live.mode-both .stage{ min-height:210px; }
+}
 .stage .media{ position:absolute; inset:0; }
 .media.mirror video, .media.mirror canvas{ transform:scaleX(-1); }
-.stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; background:#0b1526; }
+.stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#0b1526; }
 .stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .demo-bg{
   position:absolute; inset:0;
@@ -172,39 +180,45 @@ p{ margin:0; }
 .topbar > *{ pointer-events:auto; }
 .topbar-left{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .pill{
-  display:inline-flex; align-items:center; justify-content:center; gap:7px;
-  min-height:42px; padding:0 13px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:38px; padding:0 10px; border-radius:999px;
   border:1px solid rgba(255,255,255,.26); background:rgba(8,20,38,.68); color:#fff;
-  font-size:15.5px; font-weight:700; line-height:1; white-space:nowrap; cursor:pointer;
+  font-size:14.5px; font-weight:700; line-height:1; white-space:nowrap; cursor:pointer;
   backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
 }
-.pill svg{ width:18px; height:18px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.pill svg{ width:16px; height:16px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .pill.on{ background:rgba(37,99,235,.94); border-color:rgba(147,197,253,.9); }
 .pill.status{ cursor:pointer; }
 .pill.status.on{ background:rgba(21,101,52,.92); border-color:rgba(134,239,172,.8); }
 .pill:disabled{ opacity:.45; cursor:not-allowed; }
-.mode-badge{
-  display:inline-flex; align-items:center; min-height:42px; padding:0 16px; border-radius:999px;
-  background:#fff; color:#1248a8; font-size:16.5px; font-weight:800; box-shadow:0 4px 12px rgba(0,0,0,.25); white-space:nowrap;
+.mode-tabs{
+  display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:999px;
+  background:rgba(8,20,38,.78); border:1px solid rgba(255,255,255,.24);
+  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
 }
+.mode-tab{
+  min-height:32px; padding:0 10px; border:none; border-radius:999px; background:transparent;
+  color:#dbeafe; font-size:14px; font-weight:800; line-height:1; white-space:nowrap; cursor:pointer;
+}
+.mode-tab.on{ background:#fff; color:#1248a8; box-shadow:0 2px 8px rgba(0,0,0,.25); }
 .demo-badge{
   display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border-radius:999px;
   background:#f59e0b; color:#3b2200; font-size:15px; font-weight:800; white-space:nowrap;
 }
 
-.controls{ display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; background:#0c1a30; }
+.controls{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#0c1a30; }
 
 .panel{
-  flex:1 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:12px;
-  padding:12px 12px calc(14px + env(safe-area-inset-bottom, 0px));
+  flex:1 1 auto; min-height:0; overflow-y:auto; overflow-anchor:none; display:flex; flex-direction:column; gap:8px;
+  padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
   background:linear-gradient(180deg,#eef6ff 0%,#e4f0ff 100%);
   -webkit-overflow-scrolling:touch;
 }
-.cards{ display:grid; grid-template-columns:1fr; gap:10px; }
+.cards{ display:grid; grid-template-columns:1fr; gap:8px; flex:0 0 auto; }
 .cards.mode-both{ grid-template-columns:1fr 1fr; }
 .card{
-  background:#fff; border:1px solid var(--line); border-radius:22px; padding:14px 16px 15px;
-  box-shadow:0 8px 22px rgba(20,60,120,.10); min-width:0;
+  background:#fff; border:1px solid var(--line); border-radius:20px; padding:10px 14px 10px;
+  box-shadow:0 8px 22px rgba(20,60,120,.10); min-width:0; overflow:hidden;
 }
 .card-head{ display:flex; align-items:center; justify-content:space-between; gap:6px 8px; flex-wrap:wrap; }
 .card-title{ font-size:clamp(16px,4.4vw,21px); font-weight:800; color:#1248a8; letter-spacing:-0.01em; }
@@ -213,25 +227,34 @@ p{ margin:0; }
   background:#e7f0ff; color:#1248a8; font-size:14.5px; font-weight:800; white-space:nowrap;
 }
 .feet-badge{
-  display:inline-flex; align-items:center; min-height:28px; padding:0 10px; border-radius:999px;
-  background:#fef3c7; color:#92400e; font-size:14.5px; font-weight:800; white-space:nowrap;
+  display:inline-flex; align-items:center; min-height:24px; padding:0 9px; border-radius:999px;
+  background:#fef3c7; color:#92400e; font-size:13px; font-weight:800; line-height:1.25; white-space:normal;
 }
+.feet-badge[data-mode="ankle"]{ background:#dcfce7; color:#166534; }
+.feet-badge[data-mode="none"]{ background:#e2e8f0; color:#33475f; }
 .big-count{
   display:flex; align-items:baseline; gap:5px; margin-top:2px;
-  font-size:clamp(72px,21vw,110px); font-weight:800; line-height:0.98; letter-spacing:-0.04em;
+  font-size:clamp(54px,14.5vw,110px); font-weight:800; line-height:0.98; letter-spacing:-0.04em;
   color:#0b1a33; font-variant-numeric:tabular-nums;
 }
-.big-count .unit{ font-size:clamp(22px,5.6vw,30px); font-weight:700; color:#33475f; letter-spacing:0; }
+.big-count .unit{ font-size:clamp(18px,4.8vw,30px); font-weight:700; color:#33475f; letter-spacing:0; }
 .big-count .num{ display:inline-block; }
 .big-count .num.bump{ animation:bump .24s ease-out; }
 @keyframes bump{ 0%{ transform:scale(1.16); color:#1f6feb; } 100%{ transform:scale(1); } }
-.cards.mode-both .big-count{ font-size:clamp(50px,13.4vw,84px); }
-.cards.mode-both .big-count .unit{ font-size:clamp(17px,4.4vw,22px); }
+.cards.mode-both .big-count{ font-size:clamp(42px,11.5vw,84px); }
+.cards.mode-both .big-count .unit{ font-size:clamp(15px,3.8vw,22px); }
 
 .sub-line{
-  display:flex; align-items:center; flex-wrap:wrap; gap:4px 14px; margin-top:4px;
-  font-size:clamp(15px,4vw,18px); font-weight:700; color:#33475f;
+  display:flex; align-items:center; flex-wrap:wrap; gap:2px 12px; margin-top:2px;
+  font-size:clamp(14px,3.7vw,18px); font-weight:700; color:#33475f;
 }
+.lift-gauge{ display:grid; grid-template-columns:auto 1fr auto 1fr; align-items:center; gap:4px 6px; margin-top:6px; }
+.gauge-name{ font-size:12.5px; font-weight:800; color:#33475f; white-space:nowrap; }
+.gauge-track{ position:relative; height:10px; border-radius:999px; background:#e7f0ff; overflow:hidden; }
+.gauge-fill{ position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; background:#60a5fa; }
+.gauge-fill.R{ background:#2dd4bf; }
+.gauge-fill.on{ background:#f59e0b; }
+.gauge-mark{ position:absolute; left:50%; top:0; bottom:0; width:2px; background:#475569; opacity:.55; }
 .sub-line b{ color:#0b1a33; font-weight:800; font-variant-numeric:tabular-nums; }
 .side{ display:inline-flex; align-items:center; gap:6px; border-radius:8px; transition:background .15s, color .15s; }
 .side .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 auto; }
@@ -243,51 +266,55 @@ p{ margin:0; }
 .side.lift.right .dot{ background:#d97706; }
 
 .cue{
-  display:flex; align-items:flex-start; gap:9px; margin-top:9px; padding:9px 12px; border-radius:14px;
-  font-size:clamp(16px,4.3vw,20px); font-weight:800; line-height:1.36;
+  display:flex; align-items:flex-start; gap:8px; margin-top:6px; padding:7px 10px; border-radius:14px;
+  font-size:clamp(15px,4vw,20px); font-weight:800; line-height:1.32;
 }
 .cue::before{ content:''; flex:0 0 auto; width:10px; height:10px; border-radius:50%; margin-top:.42em; background:currentColor; }
 .cue[data-tone="good"]{ background:#e3f7ea; color:#0b6b34; }
 .cue[data-tone="warn"]{ background:#ffefd2; color:#8a3b00; }
 .cue[data-tone="info"]{ background:#e3eeff; color:#0b3d91; }
 
-.feet-status{ margin-top:8px; font-size:clamp(14px,3.8vw,16px); font-weight:700; color:#33475f; line-height:1.38; }
-.sens-row{ display:flex; align-items:center; gap:8px; margin-top:10px; flex-wrap:wrap; }
-.sens-label{ font-size:15px; font-weight:800; color:#1248a8; }
+.feet-status{ margin-top:4px; font-size:clamp(12.8px,3.5vw,16px); font-weight:700; color:#33475f; line-height:1.26; }
+.sens-row{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
+.sens-label{ font-size:14px; font-weight:800; color:#1248a8; }
 .seg{ display:inline-flex; background:#e7f0ff; border-radius:12px; padding:3px; gap:2px; }
 .seg button{
-  min-height:38px; padding:0 12px; border-radius:10px; border:none; background:transparent;
-  color:#274b86; font-size:15px; font-weight:800; cursor:pointer;
+  min-height:32px; padding:0 11px; border-radius:10px; border:none; background:transparent;
+  color:#274b86; font-size:14px; font-weight:800; cursor:pointer;
 }
 .seg button.on{ background:#1f6feb; color:#fff; box-shadow:0 2px 6px rgba(29,99,237,.35); }
 
-.cards.mode-both .card{ padding:12px 12px 13px; }
-.cards.mode-both .cue{ font-size:15px; padding:7px 9px; gap:6px; }
-.cards.mode-both .sub-line{ font-size:14px; gap:2px 8px; }
-.cards.mode-both .feet-status{ font-size:13px; margin-top:6px; }
-.cards.mode-both .sens-row{ gap:6px; margin-top:8px; }
-.cards.mode-both .seg button{ padding:0 8px; font-size:14px; min-height:36px; }
-.cards.mode-both .card-title{ font-size:16px; }
-.cards.mode-both .phase-chip, .cards.mode-both .feet-badge{ font-size:13px; min-height:26px; padding:0 8px; }
+.cards.mode-both .card{ padding:8px 9px 9px; }
+.cards.mode-both .cue{ font-size:13.5px; padding:5px 8px; gap:5px; margin-top:5px; }
+.cards.mode-both .sub-line{ font-size:12.5px; gap:2px 6px; }
+.cards.mode-both .feet-status{ font-size:12px; margin-top:3px; }
+.cards.mode-both .sens-row{ gap:4px; margin-top:4px; }
+.cards.mode-both .sens-label{ font-size:12px; }
+.cards.mode-both .seg button{ padding:0 6px; font-size:12px; min-height:28px; }
+.cards.mode-both .card-title{ font-size:15px; }
+.cards.mode-both .phase-chip, .cards.mode-both .feet-badge{ font-size:11.5px; min-height:22px; padding:0 7px; }
+.cards.mode-both .lift-gauge{ grid-template-columns:auto 1fr auto 1fr; gap:3px 4px; margin-top:4px; }
+.cards.mode-both .gauge-name{ font-size:11px; }
+.cards.mode-both .gauge-track{ height:8px; }
 
-.manual{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-.manual-group{ display:flex; align-items:center; gap:8px; flex:1 1 100%; }
-.manual-label{ display:none; font-size:15px; font-weight:800; color:#1248a8; white-space:nowrap; }
+.manual{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex:0 0 auto; }
+.manual-group{ display:flex; align-items:center; gap:6px; flex:1 1 auto; min-width:0; }
+.manual-label{ display:none; font-size:14px; font-weight:800; color:#1248a8; white-space:nowrap; }
 .manual.mode-both .manual-label{ display:block; }
 .mbtn{
-  flex:1 1 auto; min-height:56px; padding:0 12px; border-radius:16px;
+  flex:1 1 auto; min-width:0; min-height:48px; padding:0 10px; border-radius:14px;
   border:1.5px solid #b9d1f3; background:#fff; color:#1248a8;
-  font-size:clamp(18px,4.8vw,22px); font-weight:800; cursor:pointer; white-space:nowrap;
+  font-size:clamp(16px,4.4vw,22px); font-weight:800; cursor:pointer; white-space:nowrap;
   box-shadow:0 3px 10px rgba(20,60,120,.08);
 }
 .mbtn.plus{ background:#1f6feb; border-color:#1f6feb; color:#fff; }
-.mbtn.home{ flex:1 1 100%; background:#0f2748; border-color:#0f2748; color:#fff; }
+.mbtn.home{ flex:0 0 auto; align-self:center; height:46px; min-height:46px; background:#0f2748; border-color:#0f2748; color:#fff; font-size:clamp(15px,4vw,20px); padding:0 14px; }
 .mbtn:active{ transform:scale(.98); }
-.manual.mode-both .manual-group{ display:grid; grid-template-columns:1fr 1fr 1.7fr; gap:6px; flex:1 1 100%; }
-.manual.mode-both .manual-label{ grid-column:1 / -1; }
-.manual.mode-both .mbtn{ min-height:46px; padding:0 6px; font-size:18px; }
-.cards.mode-both .cue{ padding:6px 9px; }
-.manual.mode-both .mbtn.home{ flex:1 1 100%; }
+.manual.mode-both{ flex-direction:column; align-items:stretch; gap:5px; }
+.manual.mode-both .manual-group{ display:grid; grid-template-columns:auto 1fr 1fr 1.8fr; gap:5px; flex:0 0 auto; }
+.manual.mode-both .manual-label{ grid-column:auto; }
+.manual.mode-both .mbtn{ min-height:38px; padding:0 6px; font-size:15px; }
+.manual.mode-both .mbtn.home{ align-self:stretch; height:38px; min-height:38px; padding:0 10px; font-size:15px; }
 
 .stage-notice{
   position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:3;
@@ -326,11 +353,13 @@ p{ margin:0; }
   .live-grid{ display:block; }
   .stage{ position:absolute; inset:0; height:auto; min-height:0; }
   .live.mode-both .stage{ height:auto; }
+  .live.stage-big .stage, .live.mode-both.stage-big .stage{ height:auto; }
   .topbar{ padding:14px 18px 26px; }
   .controls{ position:absolute; top:14px; right:16px; z-index:6; background:none; padding:0; max-width:74%; justify-content:flex-end; }
-  .pill{ min-height:48px; padding:0 17px; font-size:18px; }
+  .pill{ min-height:48px; padding:0 17px; font-size:18px; gap:7px; }
   .pill svg{ width:20px; height:20px; }
-  .mode-badge{ min-height:48px; padding:0 20px; font-size:20px; }
+  .mode-tab{ min-height:42px; padding:0 16px; font-size:17px; }
+  #bigCamBtn{ display:none; }
   .demo-badge{ min-height:48px; padding:0 16px; font-size:17px; }
   .panel{
     position:absolute; left:0; right:0; bottom:0; z-index:5; max-height:80%; overflow:hidden;
@@ -344,7 +373,11 @@ p{ margin:0; }
     grid-template-areas:"count head" "count sub" "count cue";
     padding:12px 22px 14px; border-radius:24px;
   }
-  #feetCard{ grid-template-areas:"count head" "count sub" "count status" "count sens"; }
+  #feetCard{ grid-template-areas:"count head" "count sub" "count gauge" "count status" "count sens"; }
+  .lift-gauge{ grid-area:gauge; margin-top:4px; }
+  .cards.mode-both .lift-gauge{ grid-template-columns:auto 1fr auto 1fr; gap:4px 10px; margin-top:4px; }
+  .cards.mode-both .gauge-name{ font-size:15px; }
+  .cards.mode-both .gauge-track{ height:10px; }
   .card-head{ grid-area:head; justify-content:flex-start; gap:10px; }
   .card-title{ font-size:22px; }
   .cards.mode-both .card-title{ font-size:20px; }
@@ -368,11 +401,12 @@ p{ margin:0; }
   .manual-group{ flex:0 1 auto; }
   .manual-label{ color:#dbeafe; }
   .mbtn{ flex:0 0 auto; min-height:56px; padding:0 24px; font-size:22px; }
-  .mbtn.home{ flex:0 0 auto; padding:0 30px; }
+  .mbtn.home{ flex:0 0 auto; width:auto; height:auto; min-height:56px; padding:0 30px; font-size:22px; }
+  .manual.mode-both{ flex-direction:row; }
   .manual.mode-both .manual-group{ display:flex; align-items:center; flex:0 1 auto; gap:8px; }
   .manual.mode-both .manual-label{ display:inline-block; grid-column:auto; font-size:18px; }
   .manual.mode-both .mbtn{ min-height:52px; padding:0 16px; font-size:19px; }
-  .manual.mode-both .mbtn.home{ flex:0 0 auto; }
+  .manual.mode-both .mbtn.home{ flex:0 0 auto; align-self:auto; height:auto; min-height:52px; padding:0 24px; }
   .toast{ font-size:19px; bottom:26px; }
 }
 
@@ -409,7 +443,7 @@ p{ margin:0; }
       </li>
       <li>
         <span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7.5" y="3" width="9" height="15.4" rx="2.2"/><path d="M10.8 15.6h2.4"/><path d="M4.5 21h15"/></svg></span>
-        <span>폰을 옆(또는 앞)에 세워 두고, 몸이 다 보이게 서 주세요.</span>
+        <span>폰을 세워 두고 뒤로 2~3걸음 떨어져 전신이 보이게 서 주세요.</span>
       </li>
       <li>
         <span class="gi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 4.2 4 6.4l1.9 4.1 2.1-.9V20h8v-10.4l2.1.9L20 6.4l-4.6-2.2a3.4 3.4 0 0 1-6.8 0Z"/></svg></span>
@@ -480,7 +514,11 @@ p{ margin:0; }
           <button type="button" id="backBtn" class="pill">
             <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>처음으로</span>
           </button>
-          <span class="mode-badge" id="modeBadge">스쿼트</span>
+          <div class="mode-tabs" id="modeTabs" role="tablist" aria-label="운동 종류 바꾸기">
+            <button type="button" class="mode-tab on" data-mode="squat" role="tab" aria-selected="true">스쿼트</button>
+            <button type="button" class="mode-tab" data-mode="feet" role="tab" aria-selected="false">발 움직임</button>
+            <button type="button" class="mode-tab" data-mode="both" role="tab" aria-selected="false">동시</button>
+          </div>
           <span class="demo-badge" id="demoBadge" hidden>미리보기(가상)</span>
         </div>
       </div>
@@ -503,6 +541,10 @@ p{ margin:0; }
       <button type="button" id="camBtn" class="pill">
         <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><path d="M9.5 13.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 4l18 16"/></svg>
         <span id="camBtnLabel">전면 카메라</span>
+      </button>
+      <button type="button" id="bigCamBtn" class="pill" aria-pressed="false" aria-label="카메라 크게 보기">
+        <svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+        <span id="bigCamLabel">크게 보기</span>
       </button>
       <button type="button" id="mirrorBtn" class="pill" aria-pressed="true">
         <svg viewBox="0 0 24 24"><path d="M12 3v18M7 7 4 12l3 5M17 7l3 5-3 5"/></svg>
@@ -540,7 +582,13 @@ p{ margin:0; }
             <span class="side left" id="sideLeft"><span class="dot"></span>왼발 <b id="feetLeft">0</b></span>
             <span class="side right" id="sideRight"><span class="dot"></span>오른발 <b id="feetRight">0</b></span>
           </div>
-          <div class="feet-status" id="feetStatus">발과 무릎이 화면에 보이게 서 주세요</div>
+          <div class="lift-gauge" id="liftGauge" aria-hidden="true">
+            <span class="gauge-name">왼발</span>
+            <div class="gauge-track"><span class="gauge-fill L" id="liftFillL"></span><span class="gauge-mark"></span></div>
+            <span class="gauge-name">오른발</span>
+            <div class="gauge-track"><span class="gauge-fill R" id="liftFillR"></span><span class="gauge-mark"></span></div>
+          </div>
+          <div class="feet-status" id="feetStatus">폰을 조금 뒤로 두거나 아래로 기울여 발·무릎이 보이게 해 주세요</div>
           <div class="sens-row">
             <span class="sens-label">민감도</span>
             <div class="seg" id="sensBtns" role="group" aria-label="발 움직임 민감도">
@@ -593,11 +641,11 @@ const LS_SENS  = 'postureHelper.sensitivity.v1';
 const LS_SOUND = 'postureHelper.sound.v1';
 
 const SQUAT = { DOWN_ANGLE: 120, UP_ANGLE: 150, DEBOUNCE_MS: 600, SMOOTH: 0.35, VIS: 0.45 };
-const FEET  = { VIS: 0.45, DEBOUNCE_MS: 350, SMOOTH: 0.45, BASELINE_TAU: 2600, BASELINE_SLOW_TAU: 20000, DIFF_TAU: 20000, RECALIBRATE_MS: 2500 };
+const FEET  = { VIS: 0.30, DEBOUNCE_MS: 220, SMOOTH: 0.45, BASELINE_TAU: 2600, BASELINE_SLOW_TAU: 20000, DIFF_TAU: 20000, RECALIBRATE_MS: 2500, ANKLE_ONLY_SCALE: 0.5 };
 const SENS = {
-  easy:   { enter: 0.16,  exit: 0.080, label: '쉬움' },
-  normal: { enter: 0.11,  exit: 0.055, label: '보통' },
-  high:   { enter: 0.070, exit: 0.035, label: '높게' },
+  easy:   { enter: 0.14,  exit: 0.070, label: '쉬움' },
+  normal: { enter: 0.095, exit: 0.048, label: '보통' },
+  high:   { enter: 0.060, exit: 0.030, label: '높게' },
 };
 const MODE_LABEL = { squat: '스쿼트', feet: '발 움직임', both: '동시 카운트' };
 const PHASE_LABEL = { up: '서 있음', descending: '내려가는 중', down: '앉음', rising: '올라오는 중' };
@@ -605,9 +653,23 @@ const CUE = {
   good: '바른 자세 좋아요!',
   form: '무릎과 허리를 확인해 주세요',
   deeper: '조금 더 앉았다 일어나세요',
-  noPose: '몸 전체가 화면에 보이게 서 주세요',
+  noPose: '뒤로 2~3걸음 떨어져서 전신이 보이게 세워 주세요',
 };
-const KNEE_NOTICE = '무릎 움직임으로 세는 중 · 발목까지 보이면 더 정확해요';
+// 동시 모드(카드 폭이 좁음)에서는 같은 뜻을 짧게 표시
+const CUE_BOTH = {
+  form: '무릎·허리 확인',
+  deeper: '조금 더 앉아 주세요',
+  noPose: '뒤로 2~3걸음 떨어져 주세요',
+};
+const FEET_NO_POSE = '폰을 조금 뒤로 두거나 아래로 기울여 발·무릎이 보이게 해 주세요';
+const KNEE_NOTICE = '무릎으로 세는 중 · 발목이 보이면 더 정확해요';
+const KNEE_ONLY_NOTICE = '무릎만 보고 세는 중 · 발목이 보이면 더 정확해요';
+const ANKLE_ONLY_NOTICE = '발만 보고 세는 중 · 왼발/오른발을 들어 보세요';
+const ANKLE_NOTICE = '발목이 보여요 · 왼발/오른발을 들어 보세요';
+const FEET_LIFT_HINT = '왼발/오른발을 들어 보세요';
+const FEET_KNEE_HINT = '무릎을 들어 올려 보세요';
+const FEET_NONE_SHORT = '발·무릎이 보이게 해 주세요';
+const FEET_BADGE_TEXT = { ankle: '발목 인식됨', ankleOnly: '발만 보고 세는 중', knee: '무릎으로 세는 중', kneeOnly: '무릎으로 세는 중', none: '발·무릎을 카메라에 비춰 주세요' };
 const VIRTUAL_W = 1280, VIRTUAL_H = 720, VIRTUAL_ASPECT = VIRTUAL_W / VIRTUAL_H;
 
 /* ------------------------------ helpers ------------------------------ */
@@ -673,6 +735,7 @@ const S = {
   confirmed: false,
   running: false,
   busy: false,
+  stageBig: false,
   stream: null,
   counts: { squat: 0, feetLeft: 0, feetRight: 0, feetExtra: 0 },
 };
@@ -680,8 +743,9 @@ const S = {
 const el = {
   home: $('home'), live: $('live'), stage: $('stage'), media: $('media'), video: $('video'), demoBg: $('demoBg'),
   canvas: $('overlayCanvas'), ctx: null,
-  backBtn: $('backBtn'), modeBadge: $('modeBadge'), demoBadge: $('demoBadge'),
+  backBtn: $('backBtn'), modeTabs: $('modeTabs'), demoBadge: $('demoBadge'),
   controls: $('controls'), camBtn: $('camBtn'), camBtnLabel: $('camBtnLabel'),
+  bigCamBtn: $('bigCamBtn'), bigCamLabel: $('bigCamLabel'),
   mirrorBtn: $('mirrorBtn'), mirrorBtnLabel: $('mirrorBtnLabel'),
   soundBtn: $('soundBtn'), soundBtnLabel: $('soundBtnLabel'),
   wakeChip: $('wakeChip'), wakeChipLabel: $('wakeChipLabel'),
@@ -692,6 +756,7 @@ const el = {
   squatCue: $('squatCue'), squatCueText: $('squatCueText'),
   feetCard: $('feetCard'), feetCount: $('feetCount'), feetLeft: $('feetLeft'), feetRight: $('feetRight'),
   feetBadge: $('feetBadge'), feetStatus: $('feetStatus'), sens: $('sensBtns'),
+  liftFillL: $('liftFillL'), liftFillR: $('liftFillR'),
   sideLeft: $('sideLeft'), sideRight: $('sideRight'),
   manual: $('manual'), manualSquat: $('manualSquat'), manualFeet: $('manualFeet'), manualHome: $('manualHome'),
   toast: $('toast'), toastText: $('toastText'), toastUndo: $('toastUndo'), toastClose: $('toastClose'),
@@ -949,20 +1014,37 @@ function renderCounters(force = false) {
 }
 
 function renderFeetDynamic() {
-  const ups = [];
-  if (feetT.up.L) ups.push('왼발 ▲');
-  if (feetT.up.R) ups.push('오른발 ▲');
-  const badge = ups.join(' · ');
+  const mode = FEET_BADGE_TEXT[feetT.mode] ? feetT.mode : 'none';
+  const badge = FEET_BADGE_TEXT[mode];
   if (el.feetBadge.textContent !== badge) el.feetBadge.textContent = badge;
-  el.feetBadge.hidden = !badge;
+  if (el.feetBadge.dataset.mode !== mode) el.feetBadge.dataset.mode = mode;
+  el.feetBadge.hidden = false;
   el.sideLeft.classList.toggle('lift', !!feetT.up.L);
   el.sideRight.classList.toggle('lift', !!feetT.up.R);
+
+  // 실시간 왼발·오른발 막대: 민감도의 ‘들어 올림’ 기준선(막대 50%)에 맞춰 lift 값을 표시합니다.
+  const th = SENS[S.sensitivity] || SENS.normal;
+  const full = Math.max(1e-6, th.enter * 2);
+  for (const side of ['L', 'R']) {
+    const bar = side === 'L' ? el.liftFillL : el.liftFillR;
+    if (!bar) continue;
+    const raw = feetT.lift ? feetT.lift[side] : 0;
+    const pct = Math.round(clamp(raw / full, 0, 1) * 100);
+    const w = pct + '%';
+    if (bar.style.width !== w) bar.style.width = w;
+    bar.classList.toggle('on', !!feetT.up[side] || pct >= 50);
+  }
+
+  // 동시 모드(카드 폭이 좁음)에서는 배지가 인식 상태를 보여 주므로 상태 문구는 짧게.
+  const compact = S.mode === 'both';
   let status;
-  if (feetT.mode === 'ankle') status = '발목 움직임을 세고 있어요';
-  else if (feetT.mode === 'knee') status = KNEE_NOTICE;
-  else status = '발과 무릎이 화면에 보이게 서 주세요';
+  if (mode === 'ankle') status = compact ? FEET_LIFT_HINT : ANKLE_NOTICE;
+  else if (mode === 'ankleOnly') status = compact ? FEET_LIFT_HINT : ANKLE_ONLY_NOTICE;
+  else if (mode === 'knee') status = compact ? FEET_KNEE_HINT : KNEE_NOTICE;
+  else if (mode === 'kneeOnly') status = compact ? FEET_KNEE_HINT : KNEE_ONLY_NOTICE;
+  else status = compact ? FEET_NONE_SHORT : FEET_NO_POSE;
   setText(el.feetStatus, status);
-  const showNotice = (S.mode === 'feet' || S.mode === 'both') && feetT.mode === 'knee';
+  const showNotice = (S.mode === 'feet' || S.mode === 'both') && mode === 'knee';
   if (el.stageNotice.hidden === showNotice) {
     el.stageNotice.hidden = !showNotice;
     el.stageNotice.textContent = showNotice ? KNEE_NOTICE : '';
@@ -980,11 +1062,13 @@ function renderLiveText() {
     if (!s.valid || s.angle == null) {
       setText(el.squatPhase, '–');
       setText(el.squatAngle, '–');
-      setCue(CUE.noPose, 'info');
+      setCue(S.mode === 'both' ? CUE_BOTH.noPose : CUE.noPose, 'info');
     } else {
       setText(el.squatPhase, PHASE_LABEL[s.phase] || '–');
       setText(el.squatAngle, String(Math.round(s.angle)));
-      setCue(s.cue || CUE.good, s.cueTone || 'good');
+      let cue = s.cue || CUE.good;
+      if (S.mode === 'both') cue = cue === CUE.form ? CUE_BOTH.form : (cue === CUE.deeper ? CUE_BOTH.deeper : cue);
+      setCue(cue, s.cueTone || 'good');
     }
   }
   if (S.mode === 'feet' || S.mode === 'both') renderFeetDynamic();
@@ -1175,19 +1259,47 @@ function processSquat(lm, t, aspect) {
 }
 
 /* ------------------------------- feet -------------------------------- */
-function processFeet(lm, t, dt, aspect) {
-  const F = feetT;
+function footPoint(lm, side, aspect) {
+  // 발목(27/28)이 보이면 발목, 아니면 뒤꿈치(29/30)·발끝(31/32) 평균을 발 위치로 씁니다.
+  const idx = side === 'L' ? [27, 29, 31] : [28, 30, 32];
   const g = (i) => {
     const p = lm[i];
     if (!p) return null;
     return { x: p.x * aspect, y: p.y, v: typeof p.visibility === 'number' ? p.visibility : 0 };
   };
-  const hL = g(23), hR = g(24), kL = g(25), kR = g(26), aL = g(27), aR = g(28), sL = g(11), sR = g(12);
-  const anklesOk = !!(aL && aR && aL.v > FEET.VIS && aR.v > FEET.VIS);
-  const kneesOk = !!(kL && kR && kL.v > FEET.VIS && kR.v > FEET.VIS);
-  const mode = anklesOk ? 'ankle' : (kneesOk ? 'knee' : 'none');
+  const a = g(idx[0]), h = g(idx[1]), toe = g(idx[2]);
+  if (a && a.v > FEET.VIS) return a;
+  if (h && toe && h.v > FEET.VIS && toe.v > FEET.VIS) {
+    return { x: (h.x + toe.x) / 2, y: (h.y + toe.y) / 2, v: Math.max(h.v, toe.v) };
+  }
+  return null;
+}
 
-  if (mode === 'none' || !hL || !hR) {
+function processFeet(lm, t, dt, aspect) {
+  const F = feetT;
+  if (!lm || lm.length < 29) {
+    if (F.mode !== 'none') resetFeetT();
+    return;
+  }
+  const g = (i) => {
+    const p = lm[i];
+    if (!p) return null;
+    return { x: p.x * aspect, y: p.y, v: typeof p.visibility === 'number' ? p.visibility : 0 };
+  };
+  const hL = g(23), hR = g(24), kL = g(25), kR = g(26), sL = g(11), sR = g(12);
+  const footL = footPoint(lm, 'L', aspect), footR = footPoint(lm, 'R', aspect);
+  const hipsOk = !!(hL && hR && hL.v > FEET.VIS && hR.v > FEET.VIS);
+  const anklesOk = !!(footL && footR);
+  const kneesOk = !!(kL && kR && kL.v > FEET.VIS && kR.v > FEET.VIS);
+
+  // 1순위: 골반+발목(전신) · 2순위: 발목만(어깨·골반이 화면 밖이어도) · 3순위: 골반+무릎 · 4순위: 무릎만
+  let mode = 'none';
+  if (hipsOk && anklesOk) mode = 'ankle';
+  else if (anklesOk) mode = 'ankleOnly';
+  else if (hipsOk && kneesOk) mode = 'knee';
+  else if (kneesOk) mode = 'kneeOnly';
+
+  if (mode === 'none') {
     if (F.mode !== 'none') resetFeetT();
     return;
   }
@@ -1196,43 +1308,60 @@ function processFeet(lm, t, dt, aspect) {
     F.mode = mode;
   }
 
-  const jL = mode === 'ankle' ? aL : kL;
-  const jR = mode === 'ankle' ? aR : kR;
-  const dL = Math.hypot(jL.x - hL.x, jL.y - hL.y);
-  const dR = Math.hypot(jR.x - hR.x, jR.y - hR.y);
-  const legScale = Math.max(dL, dR); // 다리 길이(긴 쪽)
+  const footMode = mode === 'ankle' || mode === 'ankleOnly';
+  const jL = footMode ? footL : kL;
+  const jR = footMode ? footR : kR;
 
   // 기준 길이(scale) — 카메라 거리가 달라져도 같은 비율로 재도록 정규화합니다.
   // · 발목 모드: 무릎이 펴져 있으면(서기·제자리 걷기·양발 뒤꿈치 들기) 몸통 길이 기준 → 양발을 동시에 들어도 셀 수 있음.
   //              무릎이 굽으면(스쿼트·앉기) 다리 길이 기준 → 스쿼트 중에 발이 들린 것으로 세지 않음.
   // · 무릎 모드: 허벅지 길이(긴 쪽) 기준.
-  let torsoRef = 0;
-  if (sL && sR) {
-    const shX = (sL.x + sR.x) / 2, shY = (sL.y + sR.y) / 2;
-    const hpX = (hL.x + hR.x) / 2, hpY = (hL.y + hR.y) / 2;
-    const tLen = Math.hypot(shX - hpX, shY - hpY);
-    torsoRef = tLen * (mode === 'ankle' ? 1.77 : 0.88);
-  }
-  let scale = legScale;
-  if (mode === 'ankle' && torsoRef > 0.035) {
-    let kneeAng = null;
-    if (kL && kR) {
-      const hL3 = jointOf(lm, 23, aspect, true), kL3 = jointOf(lm, 25, aspect, true), aL3 = jointOf(lm, 27, aspect, true);
-      const hR3 = jointOf(lm, 24, aspect, true), kR3 = jointOf(lm, 26, aspect, true), aR3 = jointOf(lm, 28, aspect, true);
-      const a1 = angleAt(hL3, kL3, aL3), a2 = angleAt(hR3, kR3, aR3);
-      const vals = [a1, a2].filter((v) => v != null);
-      if (vals.length) kneeAng = vals.reduce((p, c) => p + c, 0) / vals.length;
+  // · ankleOnly/kneeOnly(골반이 화면 밖): 화면 세로 비율 기준(무릎이 보이면 정강이 길이로 보정).
+  let scale = 0;
+  if (mode === 'ankle' || mode === 'knee') {
+    const dL = Math.hypot(jL.x - hL.x, jL.y - hL.y);
+    const dR = Math.hypot(jR.x - hR.x, jR.y - hR.y);
+    const legScale = Math.max(dL, dR); // 다리 길이(긴 쪽)
+    let torsoRef = 0;
+    if (sL && sR && sL.v > 0.5 && sR.v > 0.5) {
+      const shX = (sL.x + sR.x) / 2, shY = (sL.y + sR.y) / 2;
+      const hpX = (hL.x + hR.x) / 2, hpY = (hL.y + hR.y) / 2;
+      const tLen = Math.hypot(shX - hpX, shY - hpY);
+      torsoRef = tLen * (mode === 'ankle' ? 1.77 : 0.88);
     }
-    const blend = kneeAng == null ? 0 : clamp((165 - kneeAng) / 15, 0, 1);
-    if (blend <= 0 || !(legScale > 0.035)) scale = torsoRef;
-    else if (blend >= 1) scale = legScale;
-    else scale = torsoRef * (1 - blend) + legScale * blend;
-  } else if (!(scale > 0.035) && torsoRef > 0.035) {
-    scale = torsoRef;
+    scale = legScale;
+    if (mode === 'ankle' && torsoRef > 0.035) {
+      let kneeAng = null;
+      if (kL && kR && kL.v > FEET.VIS && kR.v > FEET.VIS) {
+        const hL3 = jointOf(lm, 23, aspect, true), kL3 = jointOf(lm, 25, aspect, true), aL3 = jointOf(lm, 27, aspect, true);
+        const hR3 = jointOf(lm, 24, aspect, true), kR3 = jointOf(lm, 26, aspect, true), aR3 = jointOf(lm, 28, aspect, true);
+        const a1 = angleAt(hL3, kL3, aL3), a2 = angleAt(hR3, kR3, aR3);
+        const vals = [a1, a2].filter((v) => v != null);
+        if (vals.length) kneeAng = vals.reduce((p, c) => p + c, 0) / vals.length;
+      }
+      const blend = kneeAng == null ? 0 : clamp((165 - kneeAng) / 15, 0, 1);
+      if (blend <= 0 || !(legScale > 0.035)) scale = torsoRef;
+      else if (blend >= 1) scale = legScale;
+      else scale = torsoRef * (1 - blend) + legScale * blend;
+    } else if (!(scale > 0.035) && torsoRef > 0.035) {
+      scale = torsoRef;
+    }
+  } else {
+    if (mode === 'ankleOnly' && kneesOk) {
+      const shin = Math.max(
+        Math.hypot(kL.x - jL.x, kL.y - jL.y),
+        Math.hypot(kR.x - jR.x, kR.y - jR.y),
+      );
+      if (shin > 0.03) scale = clamp(shin * 2.0, 0.25, 1.2);
+    }
+    if (!(scale > 0.035)) scale = FEET.ANKLE_ONLY_SCALE;
   }
   if (!(scale > 0.035)) { F.status = 'none'; return; }
 
-  const raw = { L: (jL.y - hL.y) / scale, R: (jR.y - hR.y) / scale };
+  let raw;
+  if (footMode && mode === 'ankle') raw = { L: (jL.y - hL.y) / scale, R: (jR.y - hR.y) / scale };
+  else if (mode === 'knee') raw = { L: (jL.y - hL.y) / scale, R: (jR.y - hR.y) / scale };
+  else raw = { L: jL.y / scale, R: jR.y / scale }; // ankleOnly / kneeOnly: 화면 세로 비율(y) 기준
   for (const side of ['L', 'R']) {
     const r = clamp(raw[side], -0.6, 3);
     F.smooth[side] = F.smooth[side] == null ? r : F.smooth[side] + (r - F.smooth[side]) * FEET.SMOOTH;
@@ -1347,30 +1476,25 @@ function virtualPose(t, mode) {
 
 /* ------------------------------ frame loop --------------------------- */
 let rafId = 0, lastTick = 0, lastVideoTime = -1, loopStart = 0;
-let lastPoseAt = 0, poseLost = true;
+let lastSquatPoseAt = 0;
 let detectFailCount = 0;
-
-function softResetForLoss() {
-  squatT.valid = false; squatT.smooth = null; squatT.down = false; squatT.partialCandidate = false; squatT.partialHintUntil = 0;
-  resetFeetT();
-  setText(el.squatPhase, '–');
-  setText(el.squatAngle, '–');
-  setCue(CUE.noPose, 'info');
-  if (S.mode === 'feet' || S.mode === 'both') renderFeetDynamic();
-}
 
 function processFrame(lm, t, dt) {
   const aspect = S.demo ? VIRTUAL_ASPECT : ((el.video.videoWidth || 1280) / (el.video.videoHeight || 720));
-  const hasPose = !!(lm && poseVisible(lm));
-  if (hasPose) {
-    lastPoseAt = t;
-    poseLost = false;
-    if (S.mode === 'squat' || S.mode === 'both') processSquat(lm, t, aspect);
-    if (S.mode === 'feet' || S.mode === 'both') processFeet(lm, t, dt, aspect);
-  } else if (t - lastPoseAt > 700 && !poseLost) {
-    poseLost = true;
-    softResetForLoss();
+  const wantSquat = S.mode === 'squat' || S.mode === 'both';
+  const wantFeet = S.mode === 'feet' || S.mode === 'both';
+
+  // 스쿼트는 기존처럼 어깨+골반(전신)이 보여야 센다.
+  if (wantSquat) {
+    if (lm && poseVisible(lm)) {
+      lastSquatPoseAt = t;
+      processSquat(lm, t, aspect);
+    } else if (t - lastSquatPoseAt > 700 && (squatT.valid || squatT.smooth != null || squatT.down)) {
+      resetSquatT();
+    }
   }
+  // 발 움직임은 어깨가 없어도(발목만·무릎만 보여도) 따로 판단해서 측정한다.
+  if (wantFeet) processFeet(lm, t, dt, aspect);
   renderLiveText();
 }
 
@@ -1400,7 +1524,8 @@ function drawFrame(lm) {
   const fw = S.demo ? VIRTUAL_W : (el.video.videoWidth || 0);
   const fh = S.demo ? VIRTUAL_H : (el.video.videoHeight || 0);
   if (!fw || !fh) return;
-  const k = Math.max(cw / fw, ch / fh);
+  // 영상은 object-fit: contain → 화면 안에 다 들어오도록 최소 배율. 스켈레톤·발 점도 같은 공식으로 맞춥니다.
+  const k = Math.min(cw / fw, ch / fh);
   const ox = (cw - fw * k) / 2, oy = (ch - fh * k) / 2;
   const X = (p) => p.x * fw * k + ox;
   const Y = (p) => p.y * fh * k + oy;
@@ -1409,7 +1534,8 @@ function drawFrame(lm) {
 
   ctx.lineCap = 'round';
   for (const [a, b] of LINKS) {
-    if (vis(a) < 0.4 || vis(b) < 0.4) continue;
+    const need = (a >= 25 && b >= 25) ? 0.25 : 0.4; // 하체(무릎·발)는 어두워도 더 잘 보이게
+    if (vis(a) < need || vis(b) < need) continue;
     ctx.beginPath();
     ctx.moveTo(X(lm[a]), Y(lm[a]));
     ctx.lineTo(X(lm[b]), Y(lm[b]));
@@ -1419,17 +1545,19 @@ function drawFrame(lm) {
   }
   const feetOn = S.mode === 'feet' || S.mode === 'both';
   const active = new Set();
+  const kneeMode = feetT.mode === 'knee' || feetT.mode === 'kneeOnly';
+  const ankleMode = feetT.mode === 'ankle' || feetT.mode === 'ankleOnly';
   if (feetOn) {
-    if (feetT.mode === 'knee') { active.add(25); active.add(26); }
-    else if (feetT.mode === 'ankle') { active.add(27); active.add(28); }
+    if (kneeMode) { active.add(25); active.add(26); }
+    else if (ankleMode) { active.add(27); active.add(28); }
   }
   for (let i = 11; i < 33; i++) {
-    if (vis(i) < 0.4) continue;
+    if (vis(i) < (i >= 25 ? 0.25 : 0.4)) continue;
     const isUp = feetOn && (
-      (i === 27 && feetT.mode === 'ankle' && feetT.up.L) ||
-      (i === 28 && feetT.mode === 'ankle' && feetT.up.R) ||
-      (i === 25 && feetT.mode === 'knee' && feetT.up.L) ||
-      (i === 26 && feetT.mode === 'knee' && feetT.up.R)
+      (i === 27 && ankleMode && feetT.up.L) ||
+      (i === 28 && ankleMode && feetT.up.R) ||
+      (i === 25 && kneeMode && feetT.up.L) ||
+      (i === 26 && kneeMode && feetT.up.R)
     );
     const isActive = active.has(i);
     const r = (isUp ? 13 : (isActive ? 9.5 : 6)) * unit;
@@ -1446,7 +1574,7 @@ function drawFrame(lm) {
 function startLoop() {
   cancelAnimationFrame(rafId);
   lastTick = 0; lastVideoTime = -1; loopStart = performance.now();
-  lastPoseAt = 0; poseLost = true; detectFailCount = 0;
+  lastSquatPoseAt = performance.now(); detectFailCount = 0;
   const tick = () => {
     if (!S.running) return;
     rafId = requestAnimationFrame(tick);
@@ -1509,23 +1637,32 @@ async function openCamera() {
     const e = new Error('getUserMedia unavailable'); e.name = 'NotSupportedError'; throw e;
   }
   const wantRear = S.facing !== 'user';
+  // 세로 화면이면 세로 영상(720×1280)을 요청해 전신이 자연스럽게 담기게 합니다.
+  const portrait = window.innerHeight >= window.innerWidth;
+  const fallbackNames = ['OverconstrainedError', 'ConstraintNotSatisfiedError', 'TypeError'];
+  const isFallbackable = (e) => !!e && fallbackNames.includes(e.name);
   let stream;
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
         facingMode: wantRear ? { ideal: 'environment' } : 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
+        width: { ideal: portrait ? 720 : 1280 },
+        height: { ideal: portrait ? 1280 : 720 },
         frameRate: { ideal: 30, max: 60 },
       },
     });
   } catch (err) {
-    if (err && (err.name === 'OverconstrainedError' || err.name === 'ConstraintNotSatisfiedError' || err.name === 'TypeError')) {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: wantRear ? 'environment' : 'user' },
-      });
+    if (isFallbackable(err)) {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: wantRear ? 'environment' : 'user' },
+        });
+      } catch (err2) {
+        if (isFallbackable(err2)) stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: true });
+        else throw err2;
+      }
     } else {
       throw err;
     }
@@ -1553,9 +1690,9 @@ async function ensureLandmarker() {
         baseOptions: { modelAssetPath: CDN_MODEL, delegate },
         runningMode: 'VIDEO',
         numPoses: 1,
-        minPoseDetectionConfidence: 0.5,
-        minPosePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
+        minPoseDetectionConfidence: 0.4,
+        minPosePresenceConfidence: 0.4,
+        minTrackingConfidence: 0.4,
       });
       let lm = null;
       if (!forceCpu) {
@@ -1625,12 +1762,31 @@ function requestHome() {
 }
 window.addEventListener('popstate', () => { if (S.screen === 'live') goHome(); });
 
+function updateModeTabs() {
+  if (!el.modeTabs) return;
+  for (const b of el.modeTabs.querySelectorAll('button[data-mode]')) {
+    const on = b.dataset.mode === S.mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', String(on));
+  }
+}
+
+function setStageBig(v) {
+  S.stageBig = !!v;
+  el.live.classList.toggle('stage-big', S.stageBig);
+  el.bigCamBtn.classList.toggle('on', S.stageBig);
+  el.bigCamBtn.setAttribute('aria-pressed', String(S.stageBig));
+  el.bigCamLabel.textContent = S.stageBig ? '보통 크기' : '크게 보기';
+  el.bigCamBtn.setAttribute('aria-label', S.stageBig ? '카메라 보통 크기로 보기' : '카메라 크게 보기');
+  requestAnimationFrame(() => resizeCanvas());
+}
+
 function showLiveScreen() {
   el.home.hidden = true;
   el.live.hidden = false;
   document.body.classList.add('live-open');
-  el.live.className = 'live mode-' + S.mode;
-  el.modeBadge.textContent = MODE_LABEL[S.mode];
+  el.live.className = 'live mode-' + S.mode + (S.stageBig ? ' stage-big' : '');
+  updateModeTabs();
   el.demoBadge.hidden = !S.demo;
   el.media.classList.toggle('demo', S.demo);
   el.demoBg.hidden = !S.demo;
@@ -1644,14 +1800,27 @@ function showLiveScreen() {
   el.camBtn.hidden = S.demo;
   el.stageNotice.hidden = true;
   el.stageNotice.textContent = '';
-  el.feetBadge.hidden = true;
+  el.feetBadge.hidden = !(S.mode === 'feet' || S.mode === 'both');
+  el.panel.scrollTop = 0;
   applyMirror();
   updateControlLabels();
   setText(el.squatPhase, '–');
   setText(el.squatAngle, '–');
   setCue('자세를 확인하는 중…', 'info');
   renderCounters(true);
+  renderLiveText();
   requestAnimationFrame(() => resizeCanvas());
+}
+
+/* 실행 중에 운동 종류를 바로 바꿉니다(스쿼트 ↔ 발 움직임 ↔ 동시). */
+function switchMode(next) {
+  if (!MODE_LABEL[next] || S.mode === next || S.screen !== 'live' || S.busy) return;
+  S.mode = next;
+  resetTrackers();
+  lastSquatPoseAt = performance.now();
+  hideToast();
+  showLiveScreen();
+  speak(MODE_LABEL[next] + '로 바꿨어요', { force: true });
 }
 
 function beginRunning() {
@@ -1729,7 +1898,7 @@ function goHome() {
   hideOverlay();
   hideToast();
   resetTrackers();
-  lastPoseAt = 0; poseLost = true;
+  lastSquatPoseAt = 0;
   try { el.ctx.clearRect(0, 0, el.canvas.width, el.canvas.height); } catch {}
   renderToday();
   requestAnimationFrame(() => window.scrollTo(0, savedScrollY || 0));
@@ -1772,6 +1941,11 @@ el.startBoth.addEventListener('click', () => startWorkout('both'));
 el.backBtn.addEventListener('click', requestHome);
 el.manualHome.addEventListener('click', requestHome);
 el.camBtn.addEventListener('click', switchCamera);
+el.bigCamBtn.addEventListener('click', () => setStageBig(!S.stageBig));
+el.modeTabs.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-mode]');
+  if (b) switchMode(b.dataset.mode);
+});
 el.mirrorBtn.addEventListener('click', () => {
   S.mirror = !S.mirror;
   applyMirror();
@@ -1828,7 +2002,8 @@ window.__postureHelperTest = {
   resetTrackers,
   stopLoop() { S.running = false; cancelAnimationFrame(rafId); },
   getLandmarker: () => landmarker,
-  setConfirmed, setDemo, setSensitivity,
+  setConfirmed, setDemo, setSensitivity, setStageBig, switchMode, updateModeTabs,
+  drawOnly(lm) { drawFrame(lm); },
 };
 
 init();
