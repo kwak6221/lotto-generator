@@ -1522,11 +1522,15 @@ function processFeet(lm, t, dt, aspect) {
     return;
   }
 
+  // 동시 모드에서 스쿼트로 앉는 중(무릎이 굽는 순간)에는 기준 길이가 바뀌며 발이 든 것처럼 보일 수 있어
+  // 수직 기준선을 그대로 두고, 실제 발 위치의 2D 이동만 셉니다(일어설 때 오르는 것도 세지 않음).
+  const squatBending = S.mode === 'both' && squatT.valid && squatT.angle != null && squatT.angle < 158;
+
   for (const side of ['L', 'R']) {
     const other = side === 'L' ? 'R' : 'L';
     // 기준선: 발이 내려와 있거나 더 아래로 내려간 변화는 빠르게 따라가고,
     // 발이 기준선보다 '높게' 보이는 동안은 아주 천천히만 따라갑니다(들어 올린 동작을 기준선이 먹지 않도록).
-    if (!F.up[side]) {
+    if (!F.up[side] && !squatBending) {
       const d = F.smooth[side] - F.base[side];
       F.base[side] += d >= 0 ? d * Math.min(0.5, alphaUp) : d * alphaSlow;
       // 2D 기준 위치(느린 EMA)도 발이 내려와 있을 때 천천히 따라갑니다.
@@ -1542,7 +1546,7 @@ function processFeet(lm, t, dt, aspect) {
     const other = side === 'L' ? 'R' : 'L';
     // 롤링 기준선 대비 상승 + 반대쪽 발 대비 상승 중 큰 값
     const vsOther = (F.smooth[other] - F.smooth[side]) - F.diffBase[side];
-    const vertLift = Math.max(F.base[side] - F.smooth[side], 0.9 * vsOther);
+    const vertLift = squatBending ? 0 : Math.max(F.base[side] - F.smooth[side], 0.9 * vsOther);
     // 2D 이동(좌우 스텝·발 구르기·작은 보폭): 느린 기준 위치에서 지금 발 위치(발목 또는 뒤꿈치·발끝 평균)까지의 거리.
     // 다리 길이(scale)로 나눠 정규화하고, 아주 작은 떨림은 jitter floor로 걸러 냅니다.
     const ref = F.ref2d[side], pos = F.pos[side];
