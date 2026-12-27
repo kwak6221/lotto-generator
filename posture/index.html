@@ -146,22 +146,20 @@ p{ margin:0; }
 .foot a{ color:#1248a8; font-weight:700; }
 
 /* ============================== LIVE ============================== */
-.live{ position:fixed; inset:0; z-index:40; background:#eef5ff; }
-.live-grid{ position:relative; height:100%; display:flex; flex-direction:column; min-height:0; }
+.live{ position:fixed; inset:0; z-index:40; background:#e6f1ff; overflow:hidden; }
+.live-grid{ position:absolute; inset:0; }
 
-/* 카메라 화면은 잘리지 않게 contain(전체가 보임). 실제 휴대폰은 주소창·내비게이션 때문에
-   세로가 짧으므로(≈700px) 카메라 높이를 화면 높이에 맞춰 줄여 카드·버튼이 다 들어오게 합니다. */
-.stage{ position:relative; flex:0 0 auto; height:min(54dvh, calc(100dvh - 340px)); min-height:270px; background:#e6f1ff; overflow:hidden; }
-.live.mode-both .stage{ height:min(46dvh, calc(100dvh - 382px)); min-height:220px; }
-.live.stage-big .stage{ height:68dvh; }
-.live.mode-both.stage-big .stage{ height:60dvh; }
-@media (max-height: 660px){
-  .stage{ min-height:180px; }
-  .live.mode-both .stage{ min-height:170px; }
+/* 카메라는 뷰포트 전체(100%)를 채웁니다. 기본은 전체 맞춤(contain: 머리·발이 절대 잘리지 않음),
+   설정의 ‘화면 채움’을 켜면 꽉 채우기(cover)로 전환합니다. */
+.stage{
+  position:fixed; inset:0; width:100%; height:100dvh; z-index:0;
+  background:#e6f1ff; overflow:hidden;
 }
 .stage .media{ position:absolute; inset:0; }
 .media.mirror video, .media.mirror canvas{ transform:scaleX(-1); }
-.stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:#e6f1ff; }
+.stage video{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; background:transparent; }
+.live.fill-cover .stage video{ object-fit:cover; }
+.live.big-view .panel{ display:none; }
 .stage canvas{ position:absolute; inset:0; width:100%; height:100%; display:block; }
 .demo-bg{
   position:absolute; inset:0;
@@ -172,186 +170,199 @@ p{ margin:0; }
     linear-gradient(180deg,#eef6ff 0%,#dcebff 100%);
 }
 
+/* ---------- 상단 바: 카메라 위에 얇게 얹히는 알약 버튼(투명 배경) ---------- */
 .topbar{
-  position:absolute; top:0; left:0; right:0; z-index:4; display:flex; align-items:center; gap:8px;
-  padding:10px 12px 16px; flex-wrap:wrap; pointer-events:none;
-  background:linear-gradient(180deg, rgba(238,246,255,.72) 0%, rgba(238,246,255,0) 100%);
+  position:absolute; top:0; left:0; right:0; z-index:6;
+  display:flex; align-items:center; justify-content:space-between; gap:6px;
+  padding:calc(8px + env(safe-area-inset-top, 0px)) 8px 26px;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(236,245,255,.84) 0%, rgba(236,245,255,.38) 58%, rgba(236,245,255,0) 100%);
 }
 .topbar > *{ pointer-events:auto; }
-.topbar-left{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.topbar-left{ display:flex; align-items:center; gap:5px; min-width:0; flex-wrap:nowrap; }
 .pill{
-  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
   min-height:38px; padding:0 10px; border-radius:999px;
-  border:1px solid #c4daf7; background:rgba(255,255,255,0.92); color:#0b2a5b;
-  font-size:14.5px; font-weight:700; line-height:1; white-space:nowrap; cursor:pointer;
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-  box-shadow:0 2px 8px rgba(20,60,120,.12);
+  border:1px solid rgba(190,214,247,.95); background:rgba(255,255,255,0.93); color:#0b2a5b;
+  font-size:13.5px; font-weight:800; line-height:1; white-space:nowrap; cursor:pointer;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 3px 10px rgba(20,60,120,.16);
 }
-.pill svg{ width:16px; height:16px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
-.pill.on{ background:#1f6feb; border-color:#1f6feb; color:#fff; }
+.pill svg{ width:15px; height:15px; flex:0 0 auto; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.pill.on{ background:#1a63e0; border-color:#1a63e0; color:#fff; }
 .pill.status{ cursor:pointer; }
 .pill.status.on{ background:#15803d; border-color:#15803d; color:#fff; }
 .pill:disabled{ opacity:.45; cursor:not-allowed; }
+#backBtn{ padding:0 11px 0 7px; }
 .mode-tabs{
   display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:999px;
-  background:rgba(255,255,255,0.92); border:1px solid #c4daf7;
-  backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px);
-  box-shadow:0 2px 8px rgba(20,60,120,.12);
+  background:rgba(255,255,255,0.93); border:1px solid rgba(190,214,247,.95);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 3px 10px rgba(20,60,120,.16);
 }
 .mode-tab{
-  min-height:32px; padding:0 10px; border:none; border-radius:999px; background:transparent;
-  color:#0b2a5b; font-size:14px; font-weight:800; line-height:1; white-space:nowrap; cursor:pointer;
+  min-height:32px; padding:0 7px; border:none; border-radius:999px; background:transparent;
+  color:#0b2a5b; font-size:12.8px; font-weight:800; line-height:1; white-space:nowrap; cursor:pointer;
 }
-.mode-tab.on{ background:#1f6feb; color:#fff; box-shadow:0 2px 8px rgba(31,111,235,.28); }
+.mode-tab.on{ background:#1a63e0; color:#fff; box-shadow:0 2px 8px rgba(26,99,224,.30); }
 .demo-badge{
-  display:inline-flex; align-items:center; min-height:42px; padding:0 14px; border-radius:999px;
-  background:#f59e0b; color:#3b2200; font-size:15px; font-weight:800; white-space:nowrap;
+  position:absolute; top:calc(54px + env(safe-area-inset-top, 0px)); left:50%; transform:translateX(-50%); z-index:5;
+  display:inline-flex; align-items:center; min-height:32px; padding:0 14px; border-radius:999px;
+  background:#f59e0b; color:#3b2200; font-size:13.5px; font-weight:800; white-space:nowrap;
+  box-shadow:0 3px 10px rgba(120,70,0,.22);
 }
 
-.controls{ display:flex; flex-direction:column; align-items:center; gap:0; padding:4px 10px; background:#f0f6ff; border-bottom:1px solid #d2e3fb; }
-.settings-toggle{
-  display:inline-flex; align-items:center; justify-content:center; gap:4px;
-  min-height:30px; padding:0 12px; border-radius:999px;
-  border:1px solid #c4daf7; background:rgba(255,255,255,0.92); color:#0b2a5b;
-  font-size:13.5px; font-weight:800; line-height:1; white-space:nowrap; cursor:pointer;
-  box-shadow:0 2px 6px rgba(20,60,120,.10);
+/* 설정 ▾ : 상단 오른쪽 구석의 작은 알약 + 펼치면 그 아래로 내려오는 유리 패널 */
+.controls{ position:relative; z-index:7; display:flex; flex-direction:column; align-items:flex-end; flex:0 0 auto; }
+.settings-toggle{ min-height:38px; padding:0 10px; font-size:12.8px; }
+.settings-toggle[aria-expanded="true"]{ background:#1a63e0; border-color:#1a63e0; color:#fff; }
+.controls-body{
+  position:absolute; right:0; top:calc(100% + 6px);
+  display:flex; flex-wrap:wrap; gap:6px; justify-content:flex-end;
+  width:max-content; max-width:min(84vw, 360px);
+  padding:8px; border-radius:18px;
+  background:rgba(255,255,255,0.94); border:1px solid rgba(190,214,247,.95);
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  box-shadow:0 12px 32px rgba(15,40,90,.24);
 }
-.settings-toggle[aria-expanded="true"]{ background:#1f6feb; border-color:#1f6feb; color:#fff; }
-.controls-body{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; width:100%; padding-top:6px; }
+.controls-body .pill{ min-height:36px; font-size:13px; padding:0 10px; box-shadow:none; background:#fff; }
+.controls-body .pill.on{ background:#1a63e0; }
+.controls-body .pill.status.on{ background:#15803d; }
 
+/* ---------- 하단 플로팅 유리 요약 카드 ---------- */
 .panel{
-  flex:1 1 auto; min-height:0; overflow-y:auto; overflow-anchor:none; display:flex; flex-direction:column; gap:8px;
-  padding:10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
-  background:linear-gradient(180deg,#eef6ff 0%,#e4f0ff 100%);
-  -webkit-overflow-scrolling:touch;
+  position:absolute; left:8px; right:8px; bottom:calc(8px + env(safe-area-inset-bottom, 0px)); z-index:4;
+  display:flex; flex-direction:column; gap:6px;
+  padding:8px 10px 9px; border-radius:24px;
+  background:rgba(255,255,255,0.78);
+  backdrop-filter:blur(12px) saturate(1.25); -webkit-backdrop-filter:blur(12px) saturate(1.25);
+  border:1px solid rgba(255,255,255,0.72);
+  box-shadow:0 14px 36px rgba(10,35,80,.24), inset 0 1px 0 rgba(255,255,255,.65);
+  overflow:hidden;
 }
-.cards{ display:grid; grid-template-columns:1fr; gap:8px; flex:0 0 auto; }
-.cards.mode-both{ grid-template-columns:1fr 1fr; }
-.card{
-  background:#fff; border:1px solid var(--line); border-radius:20px; padding:10px 14px 10px;
-  box-shadow:0 8px 22px rgba(20,60,120,.10); min-width:0; overflow:hidden;
-}
-.card-head{ display:flex; align-items:center; justify-content:space-between; gap:6px 8px; flex-wrap:wrap; }
-.card-title{ font-size:clamp(16px,4.4vw,21px); font-weight:800; color:#1248a8; letter-spacing:-0.01em; }
+.cards{ display:grid; grid-template-columns:1fr; gap:4px; }
+.cards.mode-both{ grid-template-columns:1fr 1fr; column-gap:0; }
+.card{ min-width:0; display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:10px; align-items:center; }
+.cards.mode-both .card{ grid-template-columns:minmax(0,1fr); column-gap:0; row-gap:3px; }
+.cards.mode-both .card + .card{ border-left:1px solid rgba(18,72,168,.16); padding-left:10px; }
+
+.card-head{ grid-column:1 / -1; display:flex; align-items:center; justify-content:space-between; gap:6px; min-width:0; }
+.card-title{ font-size:13px; font-weight:800; color:#0f3d90; letter-spacing:-0.01em; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .phase-chip{
-  display:inline-flex; align-items:center; min-height:28px; padding:0 10px; border-radius:999px;
-  background:#e7f0ff; color:#1248a8; font-size:14.5px; font-weight:800; white-space:nowrap;
+  display:inline-flex; align-items:center; flex:0 0 auto; min-height:20px; padding:0 8px; border-radius:999px;
+  background:#e7f0ff; color:#0f3d90; font-size:11.5px; font-weight:800; white-space:nowrap;
 }
 .feet-badge{
-  display:inline-flex; align-items:center; min-height:24px; padding:0 9px; border-radius:999px;
-  background:#fef3c7; color:#92400e; font-size:13px; font-weight:800; line-height:1.25; white-space:normal;
+  display:inline-flex; align-items:center; flex:0 0 auto; min-height:20px; padding:0 8px; border-radius:999px;
+  background:#fef3c7; color:#92400e; font-size:11px; font-weight:800; line-height:1.2; white-space:nowrap;
 }
 .feet-badge[data-mode="ankle"]{ background:#dcfce7; color:#166534; }
 .feet-badge[data-mode="none"]{ background:#e2e8f0; color:#33475f; }
+
+/* 왕큰 글씨: 몇 걸음 뒤에서도 한눈에 보이는 카운트 */
 .big-count{
-  display:flex; align-items:baseline; gap:5px; margin-top:2px;
-  font-size:clamp(54px,14.5vw,110px); font-weight:800; line-height:0.98; letter-spacing:-0.04em;
-  color:#0b1a33; font-variant-numeric:tabular-nums;
+  display:flex; align-items:baseline; gap:4px;
+  font-size:clamp(44px, 13vw, 64px); font-weight:900; line-height:0.94; letter-spacing:-0.045em;
+  color:#08152b; font-variant-numeric:tabular-nums; white-space:nowrap;
 }
-.big-count .unit{ font-size:clamp(18px,4.8vw,30px); font-weight:700; color:#33475f; letter-spacing:0; }
+.big-count .unit{ font-size:0.36em; font-weight:800; color:#223a56; letter-spacing:-0.01em; }
 .big-count .num{ display:inline-block; }
 .big-count .num.bump{ animation:bump .24s ease-out; }
-@keyframes bump{ 0%{ transform:scale(1.16); color:#1f6feb; } 100%{ transform:scale(1); } }
-.cards.mode-both .big-count{ font-size:clamp(42px,11.5vw,84px); }
-.cards.mode-both .big-count .unit{ font-size:clamp(15px,3.8vw,22px); }
+@keyframes bump{ 0%{ transform:scale(1.16); color:#1a63e0; } 100%{ transform:scale(1); } }
 
+.squat-side, .feet-side{ min-width:0; display:flex; flex-direction:column; gap:4px; }
 .sub-line{
-  display:flex; align-items:center; flex-wrap:wrap; gap:2px 12px; margin-top:2px;
-  font-size:clamp(14px,3.7vw,18px); font-weight:700; color:#33475f;
+  display:flex; align-items:center; flex-wrap:wrap; gap:0 10px;
+  font-size:12.5px; font-weight:700; color:#223a56; line-height:1.15;
 }
-.lift-gauge{ display:grid; grid-template-columns:auto 1fr auto 1fr; align-items:center; gap:4px 6px; margin-top:6px; }
-.gauge-name{ font-size:12.5px; font-weight:800; color:#33475f; white-space:nowrap; }
-.gauge-track{ position:relative; height:10px; border-radius:999px; background:#e7f0ff; overflow:hidden; }
-.gauge-fill{ position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; background:#60a5fa; }
-.gauge-fill.R{ background:#2dd4bf; }
+.sub-line b{ color:#08152b; font-weight:800; font-variant-numeric:tabular-nums; }
+.cue{
+  display:flex; align-items:flex-start; gap:6px; padding:4px 8px; border-radius:10px;
+  font-size:12.8px; font-weight:800; line-height:1.25;
+}
+.cue::before{ content:''; flex:0 0 auto; width:7px; height:7px; border-radius:50%; margin-top:.36em; background:currentColor; }
+.cue[data-tone="good"]{ background:rgba(220,252,231,.92); color:#0b6b34; }
+.cue[data-tone="warn"]{ background:rgba(255,239,210,.94); color:#8a3b00; }
+.cue[data-tone="info"]{ background:rgba(227,238,255,.94); color:#0b3d91; }
+
+.lift-gauge{ display:grid; grid-template-columns:auto 1fr auto 1fr; align-items:center; gap:3px 5px; }
+.gauge-name{ font-size:10.5px; font-weight:800; color:#223a56; white-space:nowrap; }
+.gauge-track{ position:relative; height:7px; border-radius:999px; background:rgba(31,111,235,.16); overflow:hidden; }
+.gauge-fill{ position:absolute; left:0; top:0; bottom:0; width:0%; border-radius:999px; background:#3b82f6; }
+.gauge-fill.R{ background:#14b8a6; }
 .gauge-fill.on{ background:#f59e0b; }
-.gauge-mark{ position:absolute; left:50%; top:0; bottom:0; width:2px; background:#475569; opacity:.55; }
-.sub-line b{ color:#0b1a33; font-weight:800; font-variant-numeric:tabular-nums; }
-.side{ display:inline-flex; align-items:center; gap:6px; border-radius:8px; transition:background .15s, color .15s; }
-.side .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; flex:0 0 auto; }
+.gauge-mark{ position:absolute; left:50%; top:0; bottom:0; width:2px; background:#33475f; opacity:.5; }
+.side{ display:inline-flex; align-items:center; gap:4px; border-radius:8px; color:#223a56; transition:background .15s, color .15s; }
+.side .dot{ width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 auto; }
 .side.left .dot{ background:#2563eb; }
 .side.right .dot{ background:#0d9488; }
-.side.lift{ background:#fef3c7; color:#7c2d12; padding:1px 7px; }
+.side.lift{ background:#fef3c7; color:#7c2d12; padding:0 5px; }
 .side.lift b{ color:#7c2d12; }
 .side.lift.left .dot{ background:#d97706; }
 .side.lift.right .dot{ background:#d97706; }
 
-.cue{
-  display:flex; align-items:flex-start; gap:8px; margin-top:6px; padding:7px 10px; border-radius:14px;
-  font-size:clamp(15px,4vw,20px); font-weight:800; line-height:1.32;
-}
-.cue::before{ content:''; flex:0 0 auto; width:10px; height:10px; border-radius:50%; margin-top:.42em; background:currentColor; }
-.cue[data-tone="good"]{ background:#e3f7ea; color:#0b6b34; }
-.cue[data-tone="warn"]{ background:#ffefd2; color:#8a3b00; }
-.cue[data-tone="info"]{ background:#e3eeff; color:#0b3d91; }
+.feet-status{ grid-column:1 / -1; font-size:11.5px; font-weight:700; color:#223a56; line-height:1.25; }
 
-.feet-status{ margin-top:4px; font-size:clamp(12.8px,3.5vw,16px); font-weight:700; color:#33475f; line-height:1.26; }
-.sens-row{ display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; }
-.sens-label{ font-size:14px; font-weight:800; color:#1248a8; }
-.seg{ display:inline-flex; background:#e7f0ff; border-radius:12px; padding:3px; gap:2px; }
-.seg button{
-  min-height:32px; padding:0 11px; border-radius:10px; border:none; background:transparent;
-  color:#274b86; font-size:14px; font-weight:800; cursor:pointer;
-}
-.seg button.on{ background:#1f6feb; color:#fff; box-shadow:0 2px 6px rgba(29,99,237,.35); }
-
-.cards.mode-both .card{ padding:8px 9px 9px; }
-.cards.mode-both .cue{ font-size:13.5px; padding:5px 8px; gap:5px; margin-top:5px; }
-.cards.mode-both .sub-line{ font-size:12.5px; gap:2px 6px; }
-.cards.mode-both .feet-status{ font-size:12px; margin-top:3px; }
-.cards.mode-both .sens-row{ gap:4px; margin-top:4px; }
-.cards.mode-both .sens-label{ font-size:12px; }
-.cards.mode-both .seg button{ padding:0 6px; font-size:12px; min-height:28px; }
-.cards.mode-both .card-title{ font-size:15px; }
-.cards.mode-both .phase-chip, .cards.mode-both .feet-badge{ font-size:11.5px; min-height:22px; padding:0 7px; }
-.cards.mode-both .lift-gauge{ grid-template-columns:auto 1fr auto 1fr; gap:3px 4px; margin-top:4px; }
-.cards.mode-both .gauge-name{ font-size:11px; }
-.cards.mode-both .gauge-track{ height:8px; }
-
-.manual{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; flex:0 0 auto; }
-.manual-group{ display:flex; align-items:center; gap:6px; flex:1 1 auto; min-width:0; }
-.manual-label{ display:none; font-size:14px; font-weight:800; color:#1248a8; white-space:nowrap; }
-.manual.mode-both .manual-label{ display:block; }
+/* 하단 얇은 수동 조절 줄 (+1 / −1 / 0) */
+.manual{ display:flex; align-items:center; gap:6px; min-width:0; }
+.manual-group{ display:flex; align-items:center; gap:5px; min-width:0; flex:1 1 auto; }
+.manual-label{ display:none; font-size:12px; font-weight:800; color:#0f3d90; white-space:nowrap; }
+.manual.mode-both .manual-label{ display:inline; }
+.manual.mode-both{ display:grid; grid-template-columns:1fr 1fr; column-gap:0; align-items:center; }
+.manual.mode-both .manual-group{ flex:0 1 auto; gap:3px; justify-content:center; min-width:0; }
+.manual.mode-both #manualFeet{ border-left:1px solid rgba(18,72,168,.16); padding-left:10px; }
 .mbtn{
-  flex:1 1 auto; min-width:0; min-height:48px; padding:0 10px; border-radius:14px;
-  border:1.5px solid #b9d1f3; background:#fff; color:#1248a8;
-  font-size:clamp(16px,4.4vw,22px); font-weight:800; cursor:pointer; white-space:nowrap;
-  box-shadow:0 3px 10px rgba(20,60,120,.08);
-  display:inline-flex; align-items:center; justify-content:center; line-height:1;
+  flex:1 1 auto; min-width:0; min-height:38px; padding:0 7px; border-radius:12px;
+  border:1.5px solid rgba(140,180,240,.95); background:rgba(255,255,255,.92); color:#0f3d90;
+  font-size:13.5px; font-weight:800; cursor:pointer; white-space:nowrap; line-height:1;
+  display:inline-flex; align-items:center; justify-content:center;
+  box-shadow:0 2px 6px rgba(20,60,120,.10);
 }
-.mbtn.plus{ background:#1f6feb; border-color:#1f6feb; color:#fff; }
-.mbtn.home{ flex:0 0 auto; align-self:center; height:46px; min-height:46px; background:#fff; border-color:#1248a8; color:#1248a8; font-size:clamp(15px,4vw,20px); padding:0 14px; }
+.mbtn.plus{ background:#1a63e0; border-color:#1a63e0; color:#fff; }
 .mbtn:active{ transform:scale(.98); }
-.manual.mode-both{ flex-direction:column; align-items:stretch; gap:5px; }
-.manual.mode-both .manual-group{ display:grid; grid-template-columns:auto 1fr 1fr 1.8fr; gap:5px; flex:0 0 auto; }
-.manual.mode-both .manual-label{ grid-column:auto; }
-.manual.mode-both .mbtn{ min-height:38px; padding:0 6px; font-size:15px; }
-.manual.mode-both .mbtn.home{ align-self:stretch; height:38px; min-height:38px; padding:0 10px; font-size:15px; }
+.mbtn .short{ display:none; }
+.manual.mode-both .mbtn .long{ display:none; }
+.manual.mode-both .mbtn .short{ display:inline; }
+.manual.mode-both .mbtn{ flex:0 0 auto; min-height:32px; min-width:34px; padding:0 8px; font-size:13px; border-radius:10px; }
 
-/* 발 위치 안내: 발·발목이 아직 인식되지 않을 때 카메라 화면 하단에 은은한 점선 박스로 표시 */
+.sens-row{ display:flex; align-items:center; gap:4px; margin-left:auto; flex:0 0 auto; }
+.manual.mode-squat .sens-row{ display:none; }
+.manual.mode-both .sens-row{ display:none; }
+.sens-label{ font-size:10.5px; font-weight:800; color:#0f3d90; white-space:nowrap; }
+.seg{ display:inline-flex; background:rgba(31,111,235,.14); border-radius:10px; padding:2px; gap:2px; }
+.seg button{
+  min-height:28px; padding:0 6px; border-radius:8px; border:none; background:transparent;
+  color:#173d78; font-size:11.5px; font-weight:800; cursor:pointer; line-height:1; white-space:nowrap;
+}
+.seg button.on{ background:#1a63e0; color:#fff; box-shadow:0 2px 6px rgba(26,99,224,.35); }
+
+/* 발 위치 안내: 발·발목이 아직 인식되지 않을 때 플로팅 카드 바로 위에 은은한 점선 박스로 표시 */
 .foot-guide{
-  position:absolute; left:7%; right:7%; bottom:8px; height:clamp(84px, 25%, 160px); z-index:2;
+  position:absolute; left:7%; right:7%;
+  bottom:calc(var(--dock-h, 150px) + 8px + env(safe-area-inset-bottom, 0px) + 10px);
+  height:clamp(70px, 20vh, 150px); z-index:2;
   display:flex; align-items:flex-end; justify-content:center; padding:0 8px 8px; pointer-events:none;
-  border:2.5px dashed rgba(18,72,168,.48); border-radius:22px;
-  background:rgba(255,255,255,.10); box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+  border:2.5px dashed rgba(15,61,144,.58); border-radius:22px;
+  background:rgba(255,255,255,.12); box-shadow:inset 0 0 0 1px rgba(255,255,255,.30);
 }
 .foot-guide span{
   display:inline-block; padding:5px 12px; border-radius:999px;
-  background:rgba(255,255,255,.90); color:#1248a8; font-size:clamp(12.5px,3.3vw,15px); font-weight:800;
-  border:1px solid rgba(196,218,247,.95); box-shadow:0 2px 8px rgba(20,60,120,.12);
+  background:rgba(255,255,255,.94); color:#0f3d90; font-size:clamp(12.5px,3.3vw,15px); font-weight:800;
+  border:1px solid rgba(190,214,247,.95); box-shadow:0 2px 8px rgba(20,60,120,.14);
   white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
 }
 
 .stage-notice{
-  position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:3;
-  max-width:calc(100% - 24px); padding:9px 16px; border-radius:999px;
-  background:rgba(255,255,255,0.94); color:#0b2a5b; font-size:clamp(14px,3.7vw,16px); font-weight:700;
+  position:absolute; left:50%; transform:translateX(-50%); z-index:3;
+  bottom:calc(var(--dock-h, 150px) + 8px + env(safe-area-inset-bottom, 0px) + 12px);
+  max-width:calc(100% - 24px); padding:7px 14px; border-radius:999px;
+  background:rgba(255,255,255,0.94); color:#0b2a5b; font-size:clamp(12.5px,3.4vw,15px); font-weight:700;
   text-align:center; line-height:1.35; border:1px solid #c4daf7;
-  box-shadow:0 4px 14px rgba(20,60,120,.12);
+  box-shadow:0 4px 14px rgba(20,60,120,.16);
 }
 
 .stage-overlay{
-  position:absolute; inset:0; z-index:7; display:flex; align-items:center; justify-content:center;
+  position:absolute; inset:0; z-index:20; display:flex; align-items:center; justify-content:center;
   padding:16px; background:rgba(238,246,255,.88); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
 }
 .overlay-card{ width:100%; max-width:520px; display:flex; flex-direction:column; align-items:center; gap:12px; text-align:center; color:#0b2a5b; }
@@ -367,7 +378,7 @@ p{ margin:0; }
 .obtn.primary{ background:#1f6feb; border-color:#1f6feb; color:#fff; }
 
 .toast{
-  position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
+  position:fixed; left:50%; bottom:calc(var(--dock-h, 0px) + 26px + env(safe-area-inset-bottom, 0px)); transform:translateX(-50%);
   z-index:80; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 24px);
   padding:10px 12px 10px 18px; border-radius:18px; background:#1e3a5f; color:#fff;
   font-size:17px; font-weight:700; box-shadow:0 12px 30px rgba(15,35,70,.28);
@@ -378,122 +389,53 @@ p{ margin:0; }
 
 /* ============================== DESKTOP / TV ============================== */
 @media (min-width: 900px){
-  .live-grid{ display:block; }
-  .stage{ position:absolute; inset:0; height:auto; min-height:0; }
-  .live.mode-both .stage{ height:auto; }
-  .live.stage-big .stage, .live.mode-both.stage-big .stage{ height:auto; }
-  .topbar{ padding:14px 18px 26px; }
-  .controls{ position:absolute; top:14px; right:16px; z-index:6; background:none; border-bottom:none; padding:0; max-width:74%; align-items:flex-end; }
-  .controls-body{ justify-content:flex-end; }
-  .pill{ min-height:48px; padding:0 17px; font-size:18px; gap:7px; }
-  .pill svg{ width:20px; height:20px; }
-  .mode-tab{ min-height:42px; padding:0 16px; font-size:17px; }
-  #bigCamBtn{ display:none; }
-  .demo-badge{ min-height:48px; padding:0 16px; font-size:17px; }
+  .topbar{ padding:calc(14px + env(safe-area-inset-top, 0px)) 18px 34px; gap:10px; }
+  .topbar-left{ gap:8px; }
+  .pill{ min-height:46px; padding:0 16px; font-size:15.5px; gap:6px; }
+  .pill svg{ width:19px; height:19px; }
+  #backBtn{ padding:0 17px 0 11px; }
+  .mode-tabs{ padding:3px; }
+  .mode-tab{ min-height:40px; padding:0 14px; font-size:15px; }
+  .settings-toggle{ min-height:46px; padding:0 16px; font-size:15px; }
+  .controls-body{ max-width:min(60vw, 460px); gap:8px; padding:10px; border-radius:20px; }
+  .controls-body .pill{ min-height:44px; font-size:15px; padding:0 14px; }
+  .demo-badge{ top:calc(70px + env(safe-area-inset-top, 0px)); min-height:40px; padding:0 18px; font-size:15px; }
+
   .panel{
-    position:absolute; left:0; right:0; bottom:0; z-index:5; max-height:80%; overflow:hidden;
-    padding:20px clamp(18px,2.4vw,40px) clamp(12px,1.8vh,20px); gap:10px;
-    background:linear-gradient(180deg, rgba(238,246,255,0) 0%, rgba(232,243,255,.82) 22%, rgba(238,246,255,.97) 100%);
+    left:50%; right:auto; transform:translateX(-50%);
+    width:min(760px, calc(100% - 48px)); bottom:18px;
+    padding:12px 18px 14px; border-radius:28px; gap:10px;
   }
-  .cards{ width:100%; max-width:760px; margin:0 auto; gap:14px; }
-  .cards.mode-both{ max-width:1140px; grid-template-columns:1fr 1fr; }
-  .card{
-    display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:22px; row-gap:2px; align-items:center;
-    grid-template-areas:"count head" "count sub" "count cue";
-    padding:12px 22px 14px; border-radius:24px;
-  }
-  #feetCard{ grid-template-areas:"count head" "count sub" "count gauge" "count status" "count sens"; }
-  .lift-gauge{ grid-area:gauge; margin-top:4px; }
-  .cards.mode-both .lift-gauge{ grid-template-columns:auto 1fr auto 1fr; gap:4px 10px; margin-top:4px; }
-  .cards.mode-both .gauge-name{ font-size:15px; }
-  .cards.mode-both .gauge-track{ height:10px; }
-  .card-head{ grid-area:head; justify-content:flex-start; gap:10px; }
-  .card-title{ font-size:22px; }
-  .cards.mode-both .card-title{ font-size:20px; }
-  .big-count{ grid-area:count; margin:0; font-size:clamp(64px,10.5vh,124px); align-self:center; }
-  .cards.mode-both .big-count{ font-size:clamp(56px,8.6vh,100px); }
-  .big-count .unit{ font-size:30px; }
-  .cards.mode-both .big-count .unit{ font-size:24px; }
-  .sub-line{ grid-area:sub; margin-top:0; font-size:20px; gap:4px 18px; }
-  .cards.mode-both .sub-line{ font-size:18px; }
-  .cue{ grid-area:cue; margin-top:6px; font-size:21px; padding:7px 14px; }
-  .cards.mode-both .cue{ font-size:18px; padding:6px 12px; }
-  .feet-status{ grid-area:status; margin-top:2px; font-size:16px; }
-  .cards.mode-both .feet-status{ font-size:15px; }
-  .sens-row{ grid-area:sens; margin-top:4px; }
-  .sens-label, .seg button{ font-size:17px; }
-  .seg button{ min-height:40px; padding:0 16px; }
-  .cards.mode-both .seg button{ min-height:38px; padding:0 12px; font-size:15px; }
-  .phase-chip, .feet-badge{ font-size:16px; min-height:30px; padding:0 12px; }
-  .cards.mode-both .phase-chip, .cards.mode-both .feet-badge{ font-size:15px; min-height:28px; padding:0 10px; }
-  .manual{ justify-content:center; gap:10px; }
-  .manual-group{ flex:0 1 auto; }
-  .manual-label{ color:#1248a8; }
-  .mbtn{ flex:0 0 auto; min-height:56px; padding:0 24px; font-size:22px; }
-  .mbtn.home{ flex:0 0 auto; width:auto; height:auto; min-height:56px; padding:0 30px; font-size:22px; }
-  .manual.mode-both{ flex-direction:row; }
-  .manual.mode-both .manual-group{ display:flex; align-items:center; flex:0 1 auto; gap:8px; }
-  .manual.mode-both .manual-label{ display:inline-block; grid-column:auto; font-size:18px; }
-  .manual.mode-both .mbtn{ min-height:52px; padding:0 16px; font-size:19px; }
-  .manual.mode-both .mbtn.home{ flex:0 0 auto; align-self:auto; height:auto; min-height:52px; padding:0 24px; }
-  .toast{ font-size:19px; bottom:26px; }
+  .live.mode-both .panel{ width:min(1060px, calc(100% - 48px)); }
+  .cards{ gap:8px; }
+  .cards.mode-both .card{ row-gap:4px; }
+  .cards.mode-both .card + .card{ padding-left:18px; }
+  .card{ column-gap:22px; }
+  .card-title{ font-size:17px; }
+  .phase-chip, .feet-badge{ font-size:14px; min-height:26px; padding:0 11px; }
+  .big-count{ font-size:clamp(64px, 10.5vh, 104px); gap:6px; }
+  .sub-line{ font-size:16px; gap:0 16px; }
+  .cue{ font-size:16px; padding:6px 12px; border-radius:12px; gap:8px; }
+  .cue::before{ width:9px; height:9px; }
+  .lift-gauge{ gap:4px 8px; }
+  .gauge-name{ font-size:13px; }
+  .gauge-track{ height:9px; }
+  .feet-status{ font-size:14px; }
+  .manual{ gap:10px; }
+  .manual-group{ gap:8px; }
+  .manual-label{ font-size:15px; }
+  .mbtn{ flex:0 1 auto; min-height:46px; padding:0 18px; font-size:17px; border-radius:14px; }
+  .manual.mode-both .manual-group{ gap:10px; }
+  .manual.mode-both .mbtn{ min-height:40px; min-width:42px; padding:0 12px; font-size:15px; }
+  .manual.mode-both #manualFeet{ padding-left:18px; }
+  .sens-label{ font-size:13px; }
+  .seg button{ min-height:36px; padding:0 12px; font-size:14px; border-radius:10px; }
+  .foot-guide{ left:14%; right:14%; }
+  .toast{ font-size:19px; }
 }
 
-/* ================= 모바일 컴팩트: 카메라 크게 + 하단 카드·버튼 컴팩트 ================= */
-@media (max-width: 899px){
-  /* 카메라 화면을 화면의 약 2/3로 크게 확보하되, 카드·버튼이 스크롤 없이 다 들어오도록 상한을 둡니다. */
-  .stage{ height:min(67dvh, calc(100dvh - 246px)); min-height:220px; }
-  .live.mode-both .stage{ height:min(55dvh, calc(100dvh - 322px)); min-height:200px; }
-  .live.stage-big .stage{ height:min(82dvh, calc(100dvh - 92px)); }
-  .live.mode-both.stage-big .stage{ height:min(78dvh, calc(100dvh - 92px)); }
-
-  .controls{ padding:3px 10px; }
-  .settings-toggle{ min-height:31px; }
-
-  .panel{ padding:4px 10px calc(4px + env(safe-area-inset-bottom, 0px)); gap:4px; }
-  .cards{ gap:6px; }
-  .card{ padding:5px 12px 6px; border-radius:16px; }
-  .card-head{ gap:2px 6px; }
-  .card-title{ font-size:15px; line-height:1.15; }
-  .phase-chip{ min-height:20px; padding:0 8px; font-size:12px; }
-  .feet-badge{ min-height:17px; padding:0 8px; font-size:11.5px; line-height:1.15; }
-  .big-count{ font-size:42px; line-height:.92; margin-top:0; gap:4px; }
-  .big-count .unit{ font-size:16px; }
-  .sub-line{ font-size:12.5px; line-height:1.15; margin-top:0; gap:1px 10px; }
-  .lift-gauge{ margin-top:2px; }
-  .gauge-name{ font-size:11px; }
-  .gauge-track{ height:6px; }
-  .feet-status{ margin-top:1px; font-size:11.5px; line-height:1.15; }
-  .sens-row{ margin-top:2px; gap:4px; }
-  .sens-label{ font-size:11.5px; }
-  .seg{ padding:2px; border-radius:10px; }
-  .seg button{ min-height:26px; padding:0 9px; font-size:12px; border-radius:8px; }
-
-  .manual{ gap:4px; }
-  .manual-group{ gap:4px; }
-  .mbtn{ min-height:42px; font-size:15px; padding:0 6px; border-radius:12px; }
-  .mbtn.home{ height:42px; min-height:42px; font-size:14px; padding:0 12px; }
-
-  /* 동시 모드(카드 2장) 컴팩트 */
-  .cards.mode-both .card{ padding:4px 7px 5px; }
-  .cards.mode-both .card-title{ font-size:13.5px; }
-  .cards.mode-both .phase-chip, .cards.mode-both .feet-badge{ font-size:10.5px; min-height:17px; padding:0 5px; }
-  .cards.mode-both .big-count{ font-size:34px; gap:3px; }
-  .cards.mode-both .big-count .unit{ font-size:12.5px; }
-  .cards.mode-both .sub-line{ font-size:11px; gap:1px 4px; }
-  .cards.mode-both .lift-gauge{ gap:2px 3px; margin-top:2px; }
-  .cards.mode-both .gauge-name{ font-size:10px; }
-  .cards.mode-both .gauge-track{ height:6px; }
-  .cards.mode-both .feet-status{ font-size:10.5px; margin-top:1px; line-height:1.2; }
-  .cards.mode-both .sens-row{ margin-top:2px; gap:3px; }
-  .cards.mode-both .sens-label{ font-size:10.5px; }
-  .cards.mode-both .seg{ padding:2px; }
-  .cards.mode-both .seg button{ min-height:24px; padding:0 5px; font-size:10.5px; }
-  .cards.mode-both .cue{ font-size:11.5px; padding:3px 5px; gap:4px; margin-top:3px; }
-  .manual.mode-both{ gap:4px; }
-  .manual.mode-both .manual-label{ font-size:12px; }
-  .manual.mode-both .mbtn{ min-height:34px; font-size:13px; padding:0 4px; }
-  .manual.mode-both .mbtn.home{ height:34px; min-height:34px; padding:0 8px; font-size:13px; }
+@media (max-height: 560px){
+  .big-count{ font-size:clamp(38px, 11vw, 52px); }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -605,9 +547,38 @@ p{ margin:0; }
             <button type="button" class="mode-tab" data-mode="feet" role="tab" aria-selected="false">발 움직임</button>
             <button type="button" class="mode-tab" data-mode="both" role="tab" aria-selected="false">동시</button>
           </div>
-          <span class="demo-badge" id="demoBadge" hidden>미리보기(가상)</span>
+        </div>
+        <div class="controls" id="controls" aria-label="화면 설정">
+          <button type="button" id="settingsToggle" class="settings-toggle pill" aria-expanded="false" aria-controls="controlsBody">설정 ▾</button>
+          <div class="controls-body" id="controlsBody" hidden>
+            <button type="button" id="camBtn" class="pill">
+              <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><path d="M9.5 13.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 4l18 16"/></svg>
+              <span id="camBtnLabel">전면 카메라</span>
+            </button>
+            <button type="button" id="fillBtn" class="pill" aria-pressed="false" aria-label="화면 채움 — 지금은 전체 맞춤(카메라 전체가 보임). 눌러서 꽉 채우기로 바꾸기">
+              <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8v6H8z"/></svg>
+              <span id="fillBtnLabel">화면 채움: 전체 맞춤</span>
+            </button>
+            <button type="button" id="bigCamBtn" class="pill" aria-pressed="false" aria-label="카메라만 크게 보기 — 하단 카드를 숨겨 카메라를 가리지 않음">
+              <svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
+              <span id="bigCamLabel">크게 보기</span>
+            </button>
+            <button type="button" id="mirrorBtn" class="pill" aria-pressed="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M7 7 4 12l3 5M17 7l3 5-3 5"/></svg>
+              <span id="mirrorBtnLabel">좌우반전 켜짐</span>
+            </button>
+            <button type="button" id="soundBtn" class="pill" aria-pressed="true">
+              <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>
+              <span id="soundBtnLabel">소리 켜짐</span>
+            </button>
+            <button type="button" id="wakeChip" class="pill status" aria-label="화면 꺼짐 방지 상태 — 눌러서 다시 요청">
+              <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
+              <span id="wakeChipLabel">화면 유지 대기</span>
+            </button>
+          </div>
         </div>
       </div>
+      <span class="demo-badge" id="demoBadge" hidden>미리보기(가상)</span>
 
       <div class="foot-guide" id="footGuide" hidden aria-hidden="true">
         <span>발·발목이 이 안에 보이게 두세요</span>
@@ -615,74 +586,56 @@ p{ margin:0; }
 
       <div class="stage-notice" id="stageNotice" hidden></div>
 
-      <div class="stage-overlay" id="stageOverlay" hidden>
-        <div class="overlay-card" role="status" aria-live="polite">
-          <div class="spinner" id="overlaySpinner"></div>
-          <p class="overlay-text" id="overlayText"></p>
-          <div class="overlay-actions" id="overlayActions" hidden>
-            <button type="button" id="overlayRetry" class="obtn primary">다시 시도</button>
-            <button type="button" id="overlayDemo" class="obtn">미리보기로 계속 보기</button>
+      <div class="panel" id="panel">
+        <div class="cards mode-squat" id="cards">
+          <div class="card" id="squatCard">
+            <div class="card-head">
+              <span class="card-title">스쿼트</span>
+              <span class="phase-chip" id="squatPhase">–</span>
+            </div>
+            <div class="big-count"><span class="num" id="squatCount">0</span><span class="unit">회</span></div>
+            <div class="squat-side">
+              <div class="sub-line"><span>무릎 각도 <b id="squatAngle">–</b>°</span></div>
+              <div class="cue" id="squatCue" data-tone="info"><span id="squatCueText">자세를 확인하는 중…</span></div>
+            </div>
+          </div>
+
+          <div class="card" id="feetCard" hidden>
+            <div class="card-head">
+              <span class="card-title" id="feetTitle">발 움직임 · 걸음 횟수</span>
+              <span class="feet-badge" id="feetBadge" hidden></span>
+            </div>
+            <div class="big-count"><span class="num" id="feetCount">0</span><span class="unit" id="feetUnit">걸음</span></div>
+            <div class="feet-side">
+              <div class="sub-line">
+                <span class="side left" id="sideLeft"><span class="dot"></span>왼발 <b id="feetLeft">0</b></span>
+                <span class="side right" id="sideRight"><span class="dot"></span>오른발 <b id="feetRight">0</b></span>
+              </div>
+              <div class="lift-gauge" id="liftGauge" aria-hidden="true">
+                <span class="gauge-name">왼발</span>
+                <div class="gauge-track"><span class="gauge-fill L" id="liftFillL"></span><span class="gauge-mark"></span></div>
+                <span class="gauge-name">오른발</span>
+                <div class="gauge-track"><span class="gauge-fill R" id="liftFillR"></span><span class="gauge-mark"></span></div>
+              </div>
+            </div>
+            <div class="feet-status" id="feetStatus">점선 안에 발·발목이 보이게 해 주세요</div>
           </div>
         </div>
-      </div>
-    </div>
 
-    <div class="controls" id="controls" aria-label="화면 설정">
-      <button type="button" id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="controlsBody">설정 ▾</button>
-      <div class="controls-body" id="controlsBody" hidden>
-      <button type="button" id="camBtn" class="pill">
-        <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><path d="M9.5 13.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 4l18 16"/></svg>
-        <span id="camBtnLabel">전면 카메라</span>
-      </button>
-      <button type="button" id="bigCamBtn" class="pill" aria-pressed="false" aria-label="카메라 크게 보기">
-        <svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg>
-        <span id="bigCamLabel">크게 보기</span>
-      </button>
-      <button type="button" id="mirrorBtn" class="pill" aria-pressed="true">
-        <svg viewBox="0 0 24 24"><path d="M12 3v18M7 7 4 12l3 5M17 7l3 5-3 5"/></svg>
-        <span id="mirrorBtnLabel">좌우반전 켜짐</span>
-      </button>
-      <button type="button" id="soundBtn" class="pill" aria-pressed="true">
-        <svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>
-        <span id="soundBtnLabel">소리 켜짐</span>
-      </button>
-      <button type="button" id="wakeChip" class="pill status" aria-label="화면 꺼짐 방지 상태 — 눌러서 다시 요청">
-        <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
-        <span id="wakeChipLabel">화면 유지 대기</span>
-      </button>
-      </div>
-    </div>
-
-    <div class="panel" id="panel">
-      <div class="cards mode-squat" id="cards">
-        <div class="card" id="squatCard">
-          <div class="card-head">
-            <span class="card-title">스쿼트</span>
-            <span class="phase-chip" id="squatPhase">–</span>
+        <div class="manual mode-squat" id="manual">
+          <div class="manual-group" id="manualSquat">
+            <span class="manual-label">스쿼트</span>
+            <button type="button" class="mbtn plus" data-kind="squat" data-op="inc" aria-label="스쿼트 1회 더하기">+1</button>
+            <button type="button" class="mbtn" data-kind="squat" data-op="dec" aria-label="스쿼트 1회 빼기">−1</button>
+            <button type="button" class="mbtn" data-kind="squat" data-op="reset" aria-label="스쿼트 0으로 초기화"><span class="long">0으로 초기화</span><span class="short">0</span></button>
           </div>
-          <div class="big-count"><span class="num" id="squatCount">0</span><span class="unit">회</span></div>
-          <div class="sub-line"><span>무릎 각도 <b id="squatAngle">–</b>°</span></div>
-          <div class="cue" id="squatCue" data-tone="info"><span id="squatCueText">자세를 확인하는 중…</span></div>
-        </div>
-
-        <div class="card" id="feetCard" hidden>
-          <div class="card-head">
-            <span class="card-title" id="feetTitle">발 움직임 · 걸음 수</span>
-            <span class="feet-badge" id="feetBadge" hidden></span>
+          <div class="manual-group" id="manualFeet" hidden>
+            <span class="manual-label">걸음</span>
+            <button type="button" class="mbtn plus" data-kind="feet" data-op="inc" aria-label="걸음 1걸음 더하기">+1</button>
+            <button type="button" class="mbtn" data-kind="feet" data-op="dec" aria-label="걸음 1걸음 빼기">−1</button>
+            <button type="button" class="mbtn" data-kind="feet" data-op="reset" aria-label="걸음 0으로 초기화"><span class="long">0으로 초기화</span><span class="short">0</span></button>
           </div>
-          <div class="big-count"><span class="num" id="feetCount">0</span><span class="unit" id="feetUnit">걸음</span></div>
-          <div class="sub-line">
-            <span class="side left" id="sideLeft"><span class="dot"></span>왼발 <b id="feetLeft">0</b></span>
-            <span class="side right" id="sideRight"><span class="dot"></span>오른발 <b id="feetRight">0</b></span>
-          </div>
-          <div class="lift-gauge" id="liftGauge" aria-hidden="true">
-            <span class="gauge-name">왼발</span>
-            <div class="gauge-track"><span class="gauge-fill L" id="liftFillL"></span><span class="gauge-mark"></span></div>
-            <span class="gauge-name">오른발</span>
-            <div class="gauge-track"><span class="gauge-fill R" id="liftFillR"></span><span class="gauge-mark"></span></div>
-          </div>
-          <div class="feet-status" id="feetStatus">폰을 조금 뒤로 두거나 아래로 기울여 발·무릎이 보이게 해 주세요</div>
-          <div class="sens-row">
+          <div class="sens-row" id="sensRow">
             <span class="sens-label">민감도</span>
             <div class="seg" id="sensBtns" role="group" aria-label="발 움직임 민감도">
               <button type="button" data-sens="easy" aria-pressed="false" title="쉬움 — 큰 동작만 세요">쉬움</button>
@@ -693,20 +646,15 @@ p{ margin:0; }
         </div>
       </div>
 
-      <div class="manual mode-squat" id="manual">
-        <div class="manual-group" id="manualSquat">
-          <span class="manual-label">스쿼트</span>
-          <button type="button" class="mbtn plus" data-kind="squat" data-op="inc" aria-label="스쿼트 1회 더하기">+1</button>
-          <button type="button" class="mbtn" data-kind="squat" data-op="dec" aria-label="스쿼트 1회 빼기">−1</button>
-          <button type="button" class="mbtn" data-kind="squat" data-op="reset">0으로 초기화</button>
+      <div class="stage-overlay" id="stageOverlay" hidden>
+        <div class="overlay-card" role="status" aria-live="polite">
+          <div class="spinner" id="overlaySpinner"></div>
+          <p class="overlay-text" id="overlayText"></p>
+          <div class="overlay-actions" id="overlayActions" hidden>
+            <button type="button" id="overlayRetry" class="obtn primary">다시 시도</button>
+            <button type="button" id="overlayDemo" class="obtn">미리보기로 계속 보기</button>
+          </div>
         </div>
-        <div class="manual-group" id="manualFeet" hidden>
-          <span class="manual-label">걸음</span>
-          <button type="button" class="mbtn plus" data-kind="feet" data-op="inc" aria-label="발 움직임 1회 더하기">+1</button>
-          <button type="button" class="mbtn" data-kind="feet" data-op="dec" aria-label="발 움직임 1회 빼기">−1</button>
-          <button type="button" class="mbtn" data-kind="feet" data-op="reset">0으로 초기화</button>
-        </div>
-        <button type="button" class="mbtn home" id="manualHome">처음으로</button>
       </div>
     </div>
   </div>
@@ -834,7 +782,8 @@ const S = {
   confirmed: false,
   running: false,
   busy: false,
-  stageBig: false,
+  fillCover: false,
+  bigView: false,
   stream: null,
   counts: { squat: 0, feetLeft: 0, feetRight: 0, feetExtra: 0 },
 };
@@ -844,6 +793,7 @@ const el = {
   canvas: $('overlayCanvas'), ctx: null,
   backBtn: $('backBtn'), modeTabs: $('modeTabs'), demoBadge: $('demoBadge'),
   controls: $('controls'), settingsToggle: $('settingsToggle'), controlsBody: $('controlsBody'), camBtn: $('camBtn'), camBtnLabel: $('camBtnLabel'),
+  fillBtn: $('fillBtn'), fillBtnLabel: $('fillBtnLabel'),
   bigCamBtn: $('bigCamBtn'), bigCamLabel: $('bigCamLabel'),
   mirrorBtn: $('mirrorBtn'), mirrorBtnLabel: $('mirrorBtnLabel'),
   soundBtn: $('soundBtn'), soundBtnLabel: $('soundBtnLabel'),
@@ -859,7 +809,7 @@ const el = {
   feetBadge: $('feetBadge'), feetStatus: $('feetStatus'), sens: $('sensBtns'),
   liftFillL: $('liftFillL'), liftFillR: $('liftFillR'),
   sideLeft: $('sideLeft'), sideRight: $('sideRight'),
-  manual: $('manual'), manualSquat: $('manualSquat'), manualFeet: $('manualFeet'), manualHome: $('manualHome'),
+  manual: $('manual'), manualSquat: $('manualSquat'), manualFeet: $('manualFeet'),
   toast: $('toast'), toastText: $('toastText'), toastUndo: $('toastUndo'), toastClose: $('toastClose'),
   todayLine: $('todayLine'), todayDate: $('todayDate'), confirmBtn: $('confirmBtn'), startHint: $('startHint'),
   startSquat: $('startSquat'), startFeet: $('startFeet'), startBoth: $('startBoth'), demoSwitch: $('demoSwitch'),
@@ -1682,6 +1632,7 @@ const LINKS = [
   [27, 29], [29, 31], [28, 30], [30, 32],
 ];
 
+let lastFit = null;
 function drawFrame(lm) {
   const cvs = el.canvas, ctx = el.ctx;
   const cw = cvs.width, ch = cvs.height;
@@ -1691,13 +1642,15 @@ function drawFrame(lm) {
   const fw = S.demo ? VIRTUAL_W : (el.video.videoWidth || 0);
   const fh = S.demo ? VIRTUAL_H : (el.video.videoHeight || 0);
   if (!fw || !fh) return;
-  // 영상은 object-fit: contain → 화면 안에 다 들어오도록 최소 배율. 스켈레톤·발 점도 같은 공식으로 맞춥니다.
-  const k = Math.min(cw / fw, ch / fh);
+  // 영상(object-fit: contain 기본 / 화면 채움=cover)과 정확히 같은 배율로 스켈레톤·발 점을 그립니다.
+  const cover = !!S.fillCover;
+  const k = cover ? Math.max(cw / fw, ch / fh) : Math.min(cw / fw, ch / fh);
   const ox = (cw - fw * k) / 2, oy = (ch - fh * k) / 2;
+  lastFit = { cover, k, ox, oy, cw, ch, fw, fh };
   const X = (p) => p.x * fw * k + ox;
   const Y = (p) => p.y * fh * k + oy;
   const vis = (i) => (lm[i] && typeof lm[i].visibility === 'number') ? lm[i].visibility : 0;
-  const unit = Math.max(1.6, cw / 560);
+  const unit = Math.max(1.7, cw / 520);
 
   // 오른쪽 다리(24·26·28·30·32)는 카드의 오른발 청록 점과 같은 청록으로 구분합니다.
   const isRightLegLink = (a, b) => a >= 24 && b >= 24;
@@ -1991,21 +1944,44 @@ function setControlsOpen(open) {
   el.settingsToggle.textContent = on ? '설정 ▴' : '설정 ▾';
 }
 
-function setStageBig(v) {
-  S.stageBig = !!v;
-  el.live.classList.toggle('stage-big', S.stageBig);
-  el.bigCamBtn.classList.toggle('on', S.stageBig);
-  el.bigCamBtn.setAttribute('aria-pressed', String(S.stageBig));
-  el.bigCamLabel.textContent = S.stageBig ? '보통 크기' : '크게 보기';
-  el.bigCamBtn.setAttribute('aria-label', S.stageBig ? '카메라 보통 크기로 보기' : '카메라 크게 보기');
-  requestAnimationFrame(() => resizeCanvas());
+/* 화면 채움: 전체 맞춤(contain, 기본) ↔ 꽉 채우기(cover). drawFrame도 같은 배율을 씁니다. */
+function setFillCover(v) {
+  S.fillCover = !!v;
+  el.live.classList.toggle('fill-cover', S.fillCover);
+  el.fillBtn.classList.toggle('on', S.fillCover);
+  el.fillBtn.setAttribute('aria-pressed', String(S.fillCover));
+  el.fillBtnLabel.textContent = S.fillCover ? '화면 채움: 꽉 채우기' : '화면 채움: 전체 맞춤';
+  el.fillBtn.setAttribute('aria-label', S.fillCover
+    ? '화면 채움 — 지금은 꽉 채우기(화면을 가득 채움). 눌러서 전체 맞춤으로 바꾸기'
+    : '화면 채움 — 지금은 전체 맞춤(카메라 전체가 보임). 눌러서 꽉 채우기로 바꾸기');
+  resizeCanvas();
+}
+
+/* 하단 플로팅 카드의 실제 높이를 CSS 변수(--dock-h)로 알려, 점선 발 안내·알림·토스트가 카드 바로 위에 뜨게 합니다.
+   ‘크게 보기’(카드 숨김)일 때는 0으로 두어 안내가 화면 아래에 자리합니다. */
+function syncDock() {
+  if (S.screen !== 'live') return;
+  const h = S.bigView ? 0 : Math.round(el.panel.getBoundingClientRect().height || 0);
+  el.live.style.setProperty('--dock-h', h + 'px');
+  document.documentElement.style.setProperty('--dock-h', h + 'px');
+}
+
+/* 크게 보기: 하단 유리 카드를 잠시 숨겨 카메라를 가리지 않습니다(설정 ▾ 안에서 되돌리기). */
+function setBigView(v) {
+  S.bigView = !!v;
+  el.live.classList.toggle('big-view', S.bigView);
+  el.bigCamBtn.classList.toggle('on', S.bigView);
+  el.bigCamBtn.setAttribute('aria-pressed', String(S.bigView));
+  el.bigCamLabel.textContent = S.bigView ? '보통 크기' : '크게 보기';
+  el.bigCamBtn.setAttribute('aria-label', S.bigView ? '카메라 보통 크기로 보기 — 하단 카드 다시 보이기' : '카메라만 크게 보기 — 하단 카드를 숨겨 카메라를 가리지 않음');
+  syncDock();
 }
 
 function showLiveScreen() {
   el.home.hidden = true;
   el.live.hidden = false;
   document.body.classList.add('live-open');
-  el.live.className = 'live mode-' + S.mode + (S.stageBig ? ' stage-big' : '');
+  el.live.className = 'live mode-' + S.mode + (S.fillCover ? ' fill-cover' : '') + (S.bigView ? ' big-view' : '');
   setControlsOpen(false);
   updateModeTabs();
   el.demoBadge.hidden = !S.demo;
@@ -2015,7 +1991,7 @@ function showLiveScreen() {
   el.cards.className = 'cards mode-' + S.mode;
   el.squatCard.hidden = !(S.mode === 'squat' || S.mode === 'both');
   el.feetCard.hidden = !(S.mode === 'feet' || S.mode === 'both');
-  el.feetTitle.textContent = S.mode === 'both' ? '걸음 수' : '발 움직임 · 걸음 수';
+  el.feetTitle.textContent = S.mode === 'both' ? '걸음 횟수' : '발 움직임 · 걸음 횟수';
   el.footGuide.hidden = !(S.mode === 'feet' || S.mode === 'both');
   el.manual.className = 'manual mode-' + S.mode;
   el.manualSquat.hidden = !(S.mode === 'squat' || S.mode === 'both');
@@ -2032,7 +2008,7 @@ function showLiveScreen() {
   setCue('자세를 확인하는 중…', 'info');
   renderCounters(true);
   renderLiveText();
-  requestAnimationFrame(() => resizeCanvas());
+  requestAnimationFrame(() => { resizeCanvas(); syncDock(); });
 }
 
 /* 실행 중에 운동 종류를 바로 바꿉니다(스쿼트 ↔ 발 움직임 ↔ 동시). */
@@ -2118,6 +2094,7 @@ function goHome() {
   el.live.hidden = true;
   el.home.hidden = false;
   document.body.classList.remove('live-open');
+  setBigView(false);
   hideOverlay();
   hideToast();
   resetTrackers();
@@ -2162,10 +2139,10 @@ el.startSquat.addEventListener('click', () => startWorkout('squat'));
 el.startFeet.addEventListener('click', () => startWorkout('feet'));
 el.startBoth.addEventListener('click', () => startWorkout('both'));
 el.backBtn.addEventListener('click', requestHome);
-el.manualHome.addEventListener('click', requestHome);
 el.camBtn.addEventListener('click', switchCamera);
 el.settingsToggle.addEventListener('click', () => setControlsOpen(el.controlsBody.hidden));
-el.bigCamBtn.addEventListener('click', () => setStageBig(!S.stageBig));
+el.fillBtn.addEventListener('click', () => setFillCover(!S.fillCover));
+el.bigCamBtn.addEventListener('click', () => setBigView(!S.bigView));
 el.modeTabs.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-mode]');
   if (b) switchMode(b.dataset.mode);
@@ -2207,13 +2184,17 @@ function init() {
   setSound(lsGet(LS_SOUND, '1') !== '0', false);
   setConfirmed(false);
   setDemo(false);
+  setFillCover(false);
+  setBigView(false);
   updateControlLabels();
   renderToday();
   renderCounters(true);
   resizeCanvas();
   try { new ResizeObserver(() => resizeCanvas()).observe(el.stage); } catch {}
-  window.addEventListener('resize', resizeCanvas);
-  window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+  try { new ResizeObserver(syncDock).observe(el.panel); } catch {}
+  window.addEventListener('resize', () => { resizeCanvas(); syncDock(); });
+  window.addEventListener('orientationchange', () => setTimeout(() => { resizeCanvas(); syncDock(); }, 200));
+  syncDock();
   if ('speechSynthesis' in window) { try { window.speechSynthesis.getVoices(); } catch {} }
 }
 
@@ -2227,7 +2208,9 @@ window.__postureHelperTest = {
   stopLoop() { S.running = false; cancelAnimationFrame(rafId); },
   getLandmarker: () => landmarker,
   openCamera, applyWidestZoom,
-  setConfirmed, setDemo, setSensitivity, setStageBig, switchMode, updateModeTabs,
+  setConfirmed, setDemo, setSensitivity, setFillCover, setBigView, syncDock, setControlsOpen, switchMode, updateModeTabs,
+  renderCounters,
+  getFit: () => lastFit,
   drawOnly(lm) { drawFrame(lm); },
 };
 
