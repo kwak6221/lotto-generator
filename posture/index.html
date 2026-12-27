@@ -151,13 +151,13 @@ p{ margin:0; }
 
 /* 카메라 화면은 잘리지 않게 contain(전체가 보임). 실제 휴대폰은 주소창·내비게이션 때문에
    세로가 짧으므로(≈700px) 카메라 높이를 화면 높이에 맞춰 줄여 카드·버튼이 다 들어오게 합니다. */
-.stage{ position:relative; flex:0 0 auto; height:min(54dvh, calc(100dvh - 406px)); min-height:270px; background:#e6f1ff; overflow:hidden; }
-.live.mode-both .stage{ height:min(46dvh, calc(100dvh - 456px)); min-height:220px; }
+.stage{ position:relative; flex:0 0 auto; height:min(54dvh, calc(100dvh - 340px)); min-height:270px; background:#e6f1ff; overflow:hidden; }
+.live.mode-both .stage{ height:min(46dvh, calc(100dvh - 382px)); min-height:220px; }
 .live.stage-big .stage{ height:68dvh; }
 .live.mode-both.stage-big .stage{ height:60dvh; }
 @media (max-height: 660px){
-  .stage{ min-height:240px; }
-  .live.mode-both .stage{ min-height:210px; }
+  .stage{ min-height:180px; }
+  .live.mode-both .stage{ min-height:170px; }
 }
 .stage .media{ position:absolute; inset:0; }
 .media.mirror video, .media.mirror canvas{ transform:scaleX(-1); }
@@ -208,7 +208,16 @@ p{ margin:0; }
   background:#f59e0b; color:#3b2200; font-size:15px; font-weight:800; white-space:nowrap;
 }
 
-.controls{ display:flex; flex-wrap:wrap; gap:6px; padding:8px 10px; background:#f0f6ff; border-bottom:1px solid #d2e3fb; }
+.controls{ display:flex; flex-direction:column; align-items:center; gap:0; padding:4px 10px; background:#f0f6ff; border-bottom:1px solid #d2e3fb; }
+.settings-toggle{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  min-height:30px; padding:0 12px; border-radius:999px;
+  border:1px solid #c4daf7; background:rgba(255,255,255,0.92); color:#0b2a5b;
+  font-size:13.5px; font-weight:800; line-height:1; white-space:nowrap; cursor:pointer;
+  box-shadow:0 2px 6px rgba(20,60,120,.10);
+}
+.settings-toggle[aria-expanded="true"]{ background:#1f6feb; border-color:#1f6feb; color:#fff; }
+.controls-body{ display:flex; flex-wrap:wrap; gap:6px; justify-content:center; width:100%; padding-top:6px; }
 
 .panel{
   flex:1 1 auto; min-height:0; overflow-y:auto; overflow-anchor:none; display:flex; flex-direction:column; gap:8px;
@@ -360,7 +369,8 @@ p{ margin:0; }
   .live.mode-both .stage{ height:auto; }
   .live.stage-big .stage, .live.mode-both.stage-big .stage{ height:auto; }
   .topbar{ padding:14px 18px 26px; }
-  .controls{ position:absolute; top:14px; right:16px; z-index:6; background:none; border-bottom:none; padding:0; max-width:74%; justify-content:flex-end; }
+  .controls{ position:absolute; top:14px; right:16px; z-index:6; background:none; border-bottom:none; padding:0; max-width:74%; align-items:flex-end; }
+  .controls-body{ justify-content:flex-end; }
   .pill{ min-height:48px; padding:0 17px; font-size:18px; gap:7px; }
   .pill svg{ width:20px; height:20px; }
   .mode-tab{ min-height:42px; padding:0 16px; font-size:17px; }
@@ -543,6 +553,8 @@ p{ margin:0; }
     </div>
 
     <div class="controls" id="controls" aria-label="화면 설정">
+      <button type="button" id="settingsToggle" class="settings-toggle" aria-expanded="false" aria-controls="controlsBody">설정 ▾</button>
+      <div class="controls-body" id="controlsBody" hidden>
       <button type="button" id="camBtn" class="pill">
         <svg viewBox="0 0 24 24"><path d="M4 8h3l1.5-2.2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><path d="M9.5 13.5a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M3 4l18 16"/></svg>
         <span id="camBtnLabel">전면 카메라</span>
@@ -563,6 +575,7 @@ p{ margin:0; }
         <svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
         <span id="wakeChipLabel">화면 유지 대기</span>
       </button>
+      </div>
     </div>
 
     <div class="panel" id="panel">
@@ -749,7 +762,7 @@ const el = {
   home: $('home'), live: $('live'), stage: $('stage'), media: $('media'), video: $('video'), demoBg: $('demoBg'),
   canvas: $('overlayCanvas'), ctx: null,
   backBtn: $('backBtn'), modeTabs: $('modeTabs'), demoBadge: $('demoBadge'),
-  controls: $('controls'), camBtn: $('camBtn'), camBtnLabel: $('camBtnLabel'),
+  controls: $('controls'), settingsToggle: $('settingsToggle'), controlsBody: $('controlsBody'), camBtn: $('camBtn'), camBtnLabel: $('camBtnLabel'),
   bigCamBtn: $('bigCamBtn'), bigCamLabel: $('bigCamLabel'),
   mirrorBtn: $('mirrorBtn'), mirrorBtnLabel: $('mirrorBtnLabel'),
   soundBtn: $('soundBtn'), soundBtnLabel: $('soundBtnLabel'),
@@ -1798,6 +1811,13 @@ function updateModeTabs() {
   }
 }
 
+function setControlsOpen(open) {
+  const on = !!open;
+  el.controlsBody.hidden = !on;
+  el.settingsToggle.setAttribute('aria-expanded', String(on));
+  el.settingsToggle.textContent = on ? '설정 ▴' : '설정 ▾';
+}
+
 function setStageBig(v) {
   S.stageBig = !!v;
   el.live.classList.toggle('stage-big', S.stageBig);
@@ -1813,6 +1833,7 @@ function showLiveScreen() {
   el.live.hidden = false;
   document.body.classList.add('live-open');
   el.live.className = 'live mode-' + S.mode + (S.stageBig ? ' stage-big' : '');
+  setControlsOpen(false);
   updateModeTabs();
   el.demoBadge.hidden = !S.demo;
   el.media.classList.toggle('demo', S.demo);
@@ -1968,6 +1989,7 @@ el.startBoth.addEventListener('click', () => startWorkout('both'));
 el.backBtn.addEventListener('click', requestHome);
 el.manualHome.addEventListener('click', requestHome);
 el.camBtn.addEventListener('click', switchCamera);
+el.settingsToggle.addEventListener('click', () => setControlsOpen(el.controlsBody.hidden));
 el.bigCamBtn.addEventListener('click', () => setStageBig(!S.stageBig));
 el.modeTabs.addEventListener('click', (e) => {
   const b = e.target.closest('button[data-mode]');
