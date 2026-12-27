@@ -328,6 +328,20 @@ p{ margin:0; }
 .manual.mode-both .mbtn{ min-height:38px; padding:0 6px; font-size:15px; }
 .manual.mode-both .mbtn.home{ align-self:stretch; height:38px; min-height:38px; padding:0 10px; font-size:15px; }
 
+/* 발 위치 안내: 발·발목이 아직 인식되지 않을 때 카메라 화면 하단에 은은한 점선 박스로 표시 */
+.foot-guide{
+  position:absolute; left:7%; right:7%; bottom:8px; height:clamp(84px, 25%, 160px); z-index:2;
+  display:flex; align-items:flex-end; justify-content:center; padding:0 8px 8px; pointer-events:none;
+  border:2.5px dashed rgba(18,72,168,.48); border-radius:22px;
+  background:rgba(255,255,255,.10); box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
+}
+.foot-guide span{
+  display:inline-block; padding:5px 12px; border-radius:999px;
+  background:rgba(255,255,255,.90); color:#1248a8; font-size:clamp(12.5px,3.3vw,15px); font-weight:800;
+  border:1px solid rgba(196,218,247,.95); box-shadow:0 2px 8px rgba(20,60,120,.12);
+  white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis;
+}
+
 .stage-notice{
   position:absolute; left:50%; bottom:10px; transform:translateX(-50%); z-index:3;
   max-width:calc(100% - 24px); padding:9px 16px; border-radius:999px;
@@ -425,6 +439,63 @@ p{ margin:0; }
   .toast{ font-size:19px; bottom:26px; }
 }
 
+/* ================= 모바일 컴팩트: 카메라 크게 + 하단 카드·버튼 컴팩트 ================= */
+@media (max-width: 899px){
+  /* 카메라 화면을 화면의 약 2/3로 크게 확보하되, 카드·버튼이 스크롤 없이 다 들어오도록 상한을 둡니다. */
+  .stage{ height:min(67dvh, calc(100dvh - 246px)); min-height:220px; }
+  .live.mode-both .stage{ height:min(55dvh, calc(100dvh - 322px)); min-height:200px; }
+  .live.stage-big .stage{ height:min(82dvh, calc(100dvh - 92px)); }
+  .live.mode-both.stage-big .stage{ height:min(78dvh, calc(100dvh - 92px)); }
+
+  .controls{ padding:3px 10px; }
+  .settings-toggle{ min-height:31px; }
+
+  .panel{ padding:4px 10px calc(4px + env(safe-area-inset-bottom, 0px)); gap:4px; }
+  .cards{ gap:6px; }
+  .card{ padding:5px 12px 6px; border-radius:16px; }
+  .card-head{ gap:2px 6px; }
+  .card-title{ font-size:15px; line-height:1.15; }
+  .phase-chip{ min-height:20px; padding:0 8px; font-size:12px; }
+  .feet-badge{ min-height:17px; padding:0 8px; font-size:11.5px; line-height:1.15; }
+  .big-count{ font-size:42px; line-height:.92; margin-top:0; gap:4px; }
+  .big-count .unit{ font-size:16px; }
+  .sub-line{ font-size:12.5px; line-height:1.15; margin-top:0; gap:1px 10px; }
+  .lift-gauge{ margin-top:2px; }
+  .gauge-name{ font-size:11px; }
+  .gauge-track{ height:6px; }
+  .feet-status{ margin-top:1px; font-size:11.5px; line-height:1.15; }
+  .sens-row{ margin-top:2px; gap:4px; }
+  .sens-label{ font-size:11.5px; }
+  .seg{ padding:2px; border-radius:10px; }
+  .seg button{ min-height:26px; padding:0 9px; font-size:12px; border-radius:8px; }
+
+  .manual{ gap:4px; }
+  .manual-group{ gap:4px; }
+  .mbtn{ min-height:42px; font-size:15px; padding:0 6px; border-radius:12px; }
+  .mbtn.home{ height:42px; min-height:42px; font-size:14px; padding:0 12px; }
+
+  /* 동시 모드(카드 2장) 컴팩트 */
+  .cards.mode-both .card{ padding:4px 7px 5px; }
+  .cards.mode-both .card-title{ font-size:13.5px; }
+  .cards.mode-both .phase-chip, .cards.mode-both .feet-badge{ font-size:10.5px; min-height:17px; padding:0 5px; }
+  .cards.mode-both .big-count{ font-size:34px; gap:3px; }
+  .cards.mode-both .big-count .unit{ font-size:12.5px; }
+  .cards.mode-both .sub-line{ font-size:11px; gap:1px 4px; }
+  .cards.mode-both .lift-gauge{ gap:2px 3px; margin-top:2px; }
+  .cards.mode-both .gauge-name{ font-size:10px; }
+  .cards.mode-both .gauge-track{ height:6px; }
+  .cards.mode-both .feet-status{ font-size:10.5px; margin-top:1px; line-height:1.2; }
+  .cards.mode-both .sens-row{ margin-top:2px; gap:3px; }
+  .cards.mode-both .sens-label{ font-size:10.5px; }
+  .cards.mode-both .seg{ padding:2px; }
+  .cards.mode-both .seg button{ min-height:24px; padding:0 5px; font-size:10.5px; }
+  .cards.mode-both .cue{ font-size:11.5px; padding:3px 5px; gap:4px; margin-top:3px; }
+  .manual.mode-both{ gap:4px; }
+  .manual.mode-both .manual-label{ font-size:12px; }
+  .manual.mode-both .mbtn{ min-height:34px; font-size:13px; padding:0 4px; }
+  .manual.mode-both .mbtn.home{ height:34px; min-height:34px; padding:0 8px; font-size:13px; }
+}
+
 @media (prefers-reduced-motion: reduce){
   .spinner{ animation-duration:2.4s; }
   .big-count .num.bump{ animation:none; }
@@ -473,7 +544,7 @@ p{ margin:0; }
     <div class="today" aria-live="polite">
       <span class="today-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
       <div>
-        <p class="today-line" id="todayLine">오늘 스쿼트 <b>0</b>회 · 발 움직임 <b>0</b>회</p>
+        <p class="today-line" id="todayLine">오늘 스쿼트 <b>0</b>회 · 걸음 <b>0</b></p>
         <p class="today-sub" id="todayDate">이 기기에만 저장돼요</p>
       </div>
     </div>
@@ -538,6 +609,10 @@ p{ margin:0; }
         </div>
       </div>
 
+      <div class="foot-guide" id="footGuide" hidden aria-hidden="true">
+        <span>발·발목이 이 안에 보이게 두세요</span>
+      </div>
+
       <div class="stage-notice" id="stageNotice" hidden></div>
 
       <div class="stage-overlay" id="stageOverlay" hidden>
@@ -592,10 +667,10 @@ p{ margin:0; }
 
         <div class="card" id="feetCard" hidden>
           <div class="card-head">
-            <span class="card-title">발 움직임</span>
+            <span class="card-title" id="feetTitle">발 움직임 · 걸음 수</span>
             <span class="feet-badge" id="feetBadge" hidden></span>
           </div>
-          <div class="big-count"><span class="num" id="feetCount">0</span><span class="unit">회</span></div>
+          <div class="big-count"><span class="num" id="feetCount">0</span><span class="unit" id="feetUnit">걸음</span></div>
           <div class="sub-line">
             <span class="side left" id="sideLeft"><span class="dot"></span>왼발 <b id="feetLeft">0</b></span>
             <span class="side right" id="sideRight"><span class="dot"></span>오른발 <b id="feetRight">0</b></span>
@@ -626,7 +701,7 @@ p{ margin:0; }
           <button type="button" class="mbtn" data-kind="squat" data-op="reset">0으로 초기화</button>
         </div>
         <div class="manual-group" id="manualFeet" hidden>
-          <span class="manual-label">발 움직임</span>
+          <span class="manual-label">걸음</span>
           <button type="button" class="mbtn plus" data-kind="feet" data-op="inc" aria-label="발 움직임 1회 더하기">+1</button>
           <button type="button" class="mbtn" data-kind="feet" data-op="dec" aria-label="발 움직임 1회 빼기">−1</button>
           <button type="button" class="mbtn" data-kind="feet" data-op="reset">0으로 초기화</button>
@@ -659,11 +734,15 @@ const LS_SENS  = 'postureHelper.sensitivity.v1';
 const LS_SOUND = 'postureHelper.sound.v1';
 
 const SQUAT = { DOWN_ANGLE: 120, UP_ANGLE: 150, DEBOUNCE_MS: 600, SMOOTH: 0.35, VIS: 0.45 };
-const FEET  = { VIS: 0.30, DEBOUNCE_MS: 220, SMOOTH: 0.45, BASELINE_TAU: 2600, BASELINE_SLOW_TAU: 20000, DIFF_TAU: 20000, RECALIBRATE_MS: 2500, ANKLE_ONLY_SCALE: 0.5 };
+const FEET  = {
+  VIS: 0.30, DEBOUNCE_MS: 100, SMOOTH: 0.42, BASELINE_TAU: 2600, BASELINE_SLOW_TAU: 20000, DIFF_TAU: 20000,
+  RECALIBRATE_MS: 2500, ANKLE_ONLY_SCALE: 0.5, STABLE_MS: 700, PER_FOOT_COOLDOWN_MS: 260,
+  REF2D_TAU: 5000, JITTER_FLOOR: 0.006,
+};
 const SENS = {
-  easy:   { enter: 0.14,  exit: 0.070, label: '쉬움' },
-  normal: { enter: 0.095, exit: 0.048, label: '보통' },
-  high:   { enter: 0.060, exit: 0.030, label: '높게' },
+  easy:   { enter: 0.080, exit: 0.035, label: '쉬움' },
+  normal: { enter: 0.048, exit: 0.020, label: '보통' },
+  high:   { enter: 0.030, exit: 0.012, label: '높게' },
 };
 const MODE_LABEL = { squat: '스쿼트', feet: '발 움직임', both: '동시 카운트' };
 const PHASE_LABEL = { up: '서 있음', descending: '내려가는 중', down: '앉음', rising: '올라오는 중' };
@@ -677,9 +756,9 @@ const CUE = {
 const CUE_BOTH = {
   form: '무릎·허리 확인',
   deeper: '조금 더 앉아 주세요',
-  noPose: '뒤로 2~3걸음 떨어져 주세요',
+  noPose: '뒤로 2~3걸음 떨어져요',
 };
-const FEET_NO_POSE = '폰을 조금 뒤로 두거나 아래로 기울여 발·무릎이 보이게 해 주세요';
+const FEET_NO_POSE = '점선 안에 발·발목이 보이게 해 주세요';
 const KNEE_NOTICE = '무릎으로 세는 중 · 발목이 보이면 더 정확해요';
 const KNEE_ONLY_NOTICE = '무릎만 보고 세는 중 · 발목이 보이면 더 정확해요';
 const ANKLE_ONLY_NOTICE = '발만 보고 세는 중 · 왼발/오른발을 들어 보세요';
@@ -687,7 +766,9 @@ const ANKLE_NOTICE = '발목이 보여요 · 왼발/오른발을 들어 보세�
 const FEET_LIFT_HINT = '왼발/오른발을 들어 보세요';
 const FEET_KNEE_HINT = '무릎을 들어 올려 보세요';
 const FEET_NONE_SHORT = '발·무릎이 보이게 해 주세요';
-const FEET_BADGE_TEXT = { ankle: '발목 인식됨', ankleOnly: '발만 보고 세는 중', knee: '무릎으로 세는 중', kneeOnly: '무릎으로 세는 중', none: '발·무릎을 카메라에 비춰 주세요' };
+const FEET_BADGE_TEXT = { ankle: '발목 인식됨', ankleOnly: '발만 보고 세는 중', knee: '무릎으로 세는 중', kneeOnly: '무릎으로 세는 중', none: '발이 안 보여요' };
+// 동시 모드(카드 폭이 좁음)에서는 배지를 짧게 줄입니다.
+const FEET_BADGE_BOTH = { ankle: '발목 인식', ankleOnly: '발만 인식', knee: '무릎 인식', kneeOnly: '무릎 인식', none: '발 안 보임' };
 const VIRTUAL_W = 1280, VIRTUAL_H = 720, VIRTUAL_ASPECT = VIRTUAL_W / VIRTUAL_H;
 
 /* ------------------------------ helpers ------------------------------ */
@@ -768,11 +849,13 @@ const el = {
   soundBtn: $('soundBtn'), soundBtnLabel: $('soundBtnLabel'),
   wakeChip: $('wakeChip'), wakeChipLabel: $('wakeChipLabel'),
   stageNotice: $('stageNotice'), stageOverlay: $('stageOverlay'), overlaySpinner: $('overlaySpinner'),
+  footGuide: $('footGuide'),
   overlayText: $('overlayText'), overlayActions: $('overlayActions'), overlayRetry: $('overlayRetry'), overlayDemo: $('overlayDemo'),
   panel: $('panel'), cards: $('cards'),
   squatCard: $('squatCard'), squatPhase: $('squatPhase'), squatCount: $('squatCount'), squatAngle: $('squatAngle'),
   squatCue: $('squatCue'), squatCueText: $('squatCueText'),
   feetCard: $('feetCard'), feetCount: $('feetCount'), feetLeft: $('feetLeft'), feetRight: $('feetRight'),
+  feetTitle: $('feetTitle'), feetUnit: $('feetUnit'),
   feetBadge: $('feetBadge'), feetStatus: $('feetStatus'), sens: $('sensBtns'),
   liftFillL: $('liftFillL'), liftFillR: $('liftFillR'),
   sideLeft: $('sideLeft'), sideRight: $('sideRight'),
@@ -796,15 +879,21 @@ const squatT = {};
 resetSquatT();
 
 const feetT = {
-  mode: 'none', smooth: { L: null, R: null }, base: { L: null, R: null }, diffBase: { L: null, R: null },
+  mode: 'none', modeStartAt: 0, smooth: { L: null, R: null }, base: { L: null, R: null }, diffBase: { L: null, R: null },
+  pos: { L: null, R: null }, ref2d: { L: null, R: null },
+  lastCountAt: { L: 0, R: 0 },
   up: { L: false, R: false }, upStart: { L: 0, R: 0 }, counted: { L: false, R: false },
   lift: { L: 0, R: 0 }, status: 'none',
 };
 function resetFeetT() {
   feetT.mode = 'none';
+  feetT.modeStartAt = 0;
   feetT.smooth = { L: null, R: null };
   feetT.base = { L: null, R: null };
   feetT.diffBase = { L: null, R: null };
+  feetT.pos = { L: null, R: null };
+  feetT.ref2d = { L: null, R: null };
+  feetT.lastCountAt = { L: 0, R: 0 };
   feetT.up = { L: false, R: false };
   feetT.upStart = { L: 0, R: 0 };
   feetT.counted = { L: false, R: false };
@@ -915,7 +1004,7 @@ function setSound(v, save = true) {
   updateControlLabels();
 }
 function renderToday() {
-  el.todayLine.innerHTML = `오늘 스쿼트 <b>${today.squat}</b>회 · 발 움직임 <b>${today.feet}</b>회`;
+  el.todayLine.innerHTML = `오늘 스쿼트 <b>${today.squat}</b>회 · 걸음 <b>${today.feet}</b>`;
   el.todayDate.textContent = `${formatKoreanDate()} · 이 기기에만 저장`;
 }
 
@@ -1033,12 +1122,19 @@ function renderCounters(force = false) {
 
 function renderFeetDynamic() {
   const mode = FEET_BADGE_TEXT[feetT.mode] ? feetT.mode : 'none';
-  const badge = FEET_BADGE_TEXT[mode];
+  const compact = S.mode === 'both';
+  const badge = compact ? FEET_BADGE_BOTH[mode] : FEET_BADGE_TEXT[mode];
   if (el.feetBadge.textContent !== badge) el.feetBadge.textContent = badge;
   if (el.feetBadge.dataset.mode !== mode) el.feetBadge.dataset.mode = mode;
   el.feetBadge.hidden = false;
   el.sideLeft.classList.toggle('lift', !!feetT.up.L);
   el.sideRight.classList.toggle('lift', !!feetT.up.R);
+
+  // 발·발목이 아직 인식되지 않으면 카메라 화면 하단에 점선 위치 안내를 띄우고, 인식되면 자동으로 숨깁니다.
+  if (el.footGuide) {
+    const showGuide = (S.mode === 'feet' || S.mode === 'both') && mode === 'none';
+    if (el.footGuide.hidden === showGuide) el.footGuide.hidden = !showGuide;
+  }
 
   // 실시간 왼발·오른발 막대: 민감도의 ‘들어 올림’ 기준선(막대 50%)에 맞춰 lift 값을 표시합니다.
   const th = SENS[S.sensitivity] || SENS.normal;
@@ -1054,7 +1150,6 @@ function renderFeetDynamic() {
   }
 
   // 동시 모드(카드 폭이 좁음)에서는 배지가 인식 상태를 보여 주므로 상태 문구는 짧게.
-  const compact = S.mode === 'both';
   let status;
   if (mode === 'ankle') status = compact ? FEET_LIFT_HINT : ANKLE_NOTICE;
   else if (mode === 'ankleOnly') status = compact ? FEET_LIFT_HINT : ANKLE_ONLY_NOTICE;
@@ -1105,6 +1200,7 @@ function registerFoot(side) {
   addDaily('feet', 1);
   beep(side === 'L' ? 660 : 760, 0.1, 0.14);
   bump(side === 'L' ? el.feetLeft : el.feetRight);
+  bump(el.feetCount);
   renderCounters();
 }
 
@@ -1132,7 +1228,7 @@ function resetCounts(kind) {
     squatT.down = false; squatT.lastRepAt = 0; squatT.partialHintUntil = 0; squatT.partialCandidate = false;
   } else {
     const n = feetTotal();
-    if (!n) { showToast('발 움직임이 이미 0회예요'); return; }
+    if (!n) { showToast('걸음 수가 이미 0이에요'); return; }
     S.counts.feetLeft = 0; S.counts.feetRight = 0; S.counts.feetExtra = 0;
     addDaily('feet', -n);
     resetFeetT();
@@ -1141,7 +1237,7 @@ function resetCounts(kind) {
   pendingUndoKind = kind;
   renderCounters(true);
   renderLiveText();
-  showToast(`${kind === 'squat' ? '스쿼트' : '발 움직임'}를 0으로 초기화했어요`, { undo: true, duration: 8000 });
+  showToast(`${kind === 'squat' ? '스쿼트' : '걸음 수'}를 0으로 초기화했어요`, { undo: true, duration: 8000 });
 }
 function undoReset() {
   const kind = pendingUndoKind;
@@ -1297,6 +1393,7 @@ function processFeet(lm, t, dt, aspect) {
   const F = feetT;
   if (!lm || lm.length < 29) {
     if (F.mode !== 'none') resetFeetT();
+    F.status = 'none';
     return;
   }
   const g = (i) => {
@@ -1319,11 +1416,13 @@ function processFeet(lm, t, dt, aspect) {
 
   if (mode === 'none') {
     if (F.mode !== 'none') resetFeetT();
+    F.status = 'none';
     return;
   }
   if (mode !== F.mode) {
     resetFeetT();
     F.mode = mode;
+    F.modeStartAt = t;
   }
 
   const footMode = mode === 'ankle' || mode === 'ankleOnly';
@@ -1376,6 +1475,7 @@ function processFeet(lm, t, dt, aspect) {
   }
   if (!(scale > 0.035)) { F.status = 'none'; return; }
 
+  // 수직 변화(발 들기): 기존 방식 그대로 정규화합니다.
   let raw;
   if (footMode && mode === 'ankle') raw = { L: (jL.y - hL.y) / scale, R: (jR.y - hR.y) / scale };
   else if (mode === 'knee') raw = { L: (jL.y - hL.y) / scale, R: (jR.y - hR.y) / scale };
@@ -1383,25 +1483,58 @@ function processFeet(lm, t, dt, aspect) {
   for (const side of ['L', 'R']) {
     const r = clamp(raw[side], -0.6, 3);
     F.smooth[side] = F.smooth[side] == null ? r : F.smooth[side] + (r - F.smooth[side]) * FEET.SMOOTH;
+    // 2D 발 위치(발목 또는 뒤꿈치·발끝 평균, 무릎 모드는 무릎)도 같은 alpha로 부드럽게 만듭니다.
+    const p = side === 'L' ? jL : jR;
+    if (F.pos[side] == null) F.pos[side] = { x: p.x, y: p.y };
+    else {
+      F.pos[side].x += (p.x - F.pos[side].x) * FEET.SMOOTH;
+      F.pos[side].y += (p.y - F.pos[side].y) * FEET.SMOOTH;
+    }
   }
 
   const th = SENS[S.sensitivity] || SENS.normal;
-  const alphaUp = 1 - Math.exp(-Math.max(dt, 0) / 700);
-  const alphaSlow = 1 - Math.exp(-Math.max(dt, 0) / FEET.BASELINE_SLOW_TAU);
-  const alphaB = 1 - Math.exp(-Math.max(dt, 0) / FEET.BASELINE_TAU);
-  const alphaDiff = 1 - Math.exp(-Math.max(dt, 0) / FEET.DIFF_TAU);
+  const dtc = Math.max(dt, 0);
+  const alphaUp = 1 - Math.exp(-dtc / 700);
+  const alphaSlow = 1 - Math.exp(-dtc / FEET.BASELINE_SLOW_TAU);
+  const alphaB = 1 - Math.exp(-dtc / FEET.BASELINE_TAU);
+  const alphaDiff = 1 - Math.exp(-dtc / FEET.DIFF_TAU);
+  const alphaRef = Math.min(0.25, 1 - Math.exp(-dtc / FEET.REF2D_TAU));
+  const stabilizing = (t - F.modeStartAt) < FEET.STABLE_MS;
+
+  for (const side of ['L', 'R']) {
+    const other = side === 'L' ? 'R' : 'L';
+    if (F.base[side] == null) F.base[side] = F.smooth[side];
+    if (F.ref2d[side] == null) F.ref2d[side] = { x: F.pos[side].x, y: F.pos[side].y };
+    if (F.diffBase[side] == null) F.diffBase[side] = F.smooth[other] - F.smooth[side];
+  }
+
+  // 첫 인식 후 0.7초 동안은 기준선(수직 기준·2D 기준 위치)만 안정화하고 세지 않습니다(오탐 방지).
+  if (stabilizing) {
+    for (const side of ['L', 'R']) {
+      const other = side === 'L' ? 'R' : 'L';
+      F.base[side] += (F.smooth[side] - F.base[side]) * 0.5;
+      F.ref2d[side].x += (F.pos[side].x - F.ref2d[side].x) * 0.5;
+      F.ref2d[side].y += (F.pos[side].y - F.ref2d[side].y) * 0.5;
+      F.diffBase[side] += ((F.smooth[other] - F.smooth[side]) - F.diffBase[side]) * 0.5;
+      F.up[side] = false; F.counted[side] = false; F.lift[side] = 0;
+    }
+    F.status = mode;
+    return;
+  }
+
   for (const side of ['L', 'R']) {
     const other = side === 'L' ? 'R' : 'L';
     // 기준선: 발이 내려와 있거나 더 아래로 내려간 변화는 빠르게 따라가고,
     // 발이 기준선보다 '높게' 보이는 동안은 아주 천천히만 따라갑니다(들어 올린 동작을 기준선이 먹지 않도록).
-    if (F.base[side] == null) F.base[side] = F.smooth[side];
-    else if (!F.up[side]) {
+    if (!F.up[side]) {
       const d = F.smooth[side] - F.base[side];
       F.base[side] += d >= 0 ? d * Math.min(0.5, alphaUp) : d * alphaSlow;
+      // 2D 기준 위치(느린 EMA)도 발이 내려와 있을 때 천천히 따라갑니다.
+      F.ref2d[side].x += (F.pos[side].x - F.ref2d[side].x) * alphaRef;
+      F.ref2d[side].y += (F.pos[side].y - F.ref2d[side].y) * alphaRef;
     }
     // 반대쪽 발과의 높이 차이도 느린 기준선을 둡니다(한 발을 계속 높게 둔 자세에 속지 않도록).
-    if (F.diffBase[side] == null) F.diffBase[side] = F.smooth[other] - F.smooth[side];
-    else F.diffBase[side] += ((F.smooth[other] - F.smooth[side]) - F.diffBase[side]) * alphaDiff;
+    F.diffBase[side] += ((F.smooth[other] - F.smooth[side]) - F.diffBase[side]) * alphaDiff;
   }
 
   const lift = { L: 0, R: 0 };
@@ -1409,25 +1542,37 @@ function processFeet(lm, t, dt, aspect) {
     const other = side === 'L' ? 'R' : 'L';
     // 롤링 기준선 대비 상승 + 반대쪽 발 대비 상승 중 큰 값
     const vsOther = (F.smooth[other] - F.smooth[side]) - F.diffBase[side];
-    lift[side] = Math.max(F.base[side] - F.smooth[side], 0.9 * vsOther);
+    const vertLift = Math.max(F.base[side] - F.smooth[side], 0.9 * vsOther);
+    // 2D 이동(좌우 스텝·발 구르기·작은 보폭): 느린 기준 위치에서 지금 발 위치(발목 또는 뒤꿈치·발끝 평균)까지의 거리.
+    // 다리 길이(scale)로 나눠 정규화하고, 아주 작은 떨림은 jitter floor로 걸러 냅니다.
+    const ref = F.ref2d[side], pos = F.pos[side];
+    const move2d = Math.max(0, Math.hypot(pos.x - ref.x, pos.y - ref.y) / scale - FEET.JITTER_FLOOR);
+    lift[side] = Math.max(vertLift, move2d);
   }
   F.lift = lift;
 
   for (const side of ['L', 'R']) {
+    const other = side === 'L' ? 'R' : 'L';
+    const cooled = t - F.lastCountAt[side] >= FEET.PER_FOOT_COOLDOWN_MS;
     if (!F.up[side]) {
       if (lift[side] >= th.enter) { F.up[side] = true; F.upStart[side] = t; F.counted[side] = false; }
     } else {
       const heldMs = t - F.upStart[side];
-      if (!F.counted[side] && heldMs >= FEET.DEBOUNCE_MS) {
+      if (!F.counted[side] && heldMs >= FEET.DEBOUNCE_MS && cooled) {
+        // 최소 피크(100ms) + 발별 쿨다운(260ms)을 채우면 수직 들기·2D 이동 어느 쪽이든 1걸음으로 셉니다.
         F.counted[side] = true;
+        F.lastCountAt[side] = t;
         registerFoot(side);
       }
       if (lift[side] <= th.exit) {
-        F.up[side] = false;
+        F.up[side] = false; // 기준 아래로 돌아오면 다음 걸음을 셀 수 있게 준비합니다.
       } else if (heldMs > FEET.RECALIBRATE_MS) {
         // 2.5초 넘게 유지되면 '들어 올린 동작'이 아니라 자세가 바뀐 것으로 보고 기준선을 다시 맞춥니다.
+        const recAlpha = Math.min(0.6, Math.max(0.02, alphaRef * 8));
         F.base[side] += (F.smooth[side] - F.base[side]) * Math.min(0.6, alphaB * 2.5);
-        F.diffBase[side] += ((F.smooth[side === 'L' ? 'R' : 'L'] - F.smooth[side]) - F.diffBase[side]) * Math.min(0.6, alphaDiff * 8);
+        F.diffBase[side] += ((F.smooth[other] - F.smooth[side]) - F.diffBase[side]) * Math.min(0.6, alphaDiff * 8);
+        F.ref2d[side].x += (F.pos[side].x - F.ref2d[side].x) * recAlpha;
+        F.ref2d[side].y += (F.pos[side].y - F.ref2d[side].y) * recAlpha;
       }
     }
   }
@@ -1671,6 +1816,28 @@ function waitForVideoData(v, timeout) {
   });
 }
 
+/* 기기가 지원하면 최대 광각(줌 최소값)을 자동으로 시도해 발까지 넓게 잡습니다.
+   지원하지 않는 기기·브라우저에서는 아무 변화 없이 그대로 넘어갑니다(안전 폴백). */
+async function applyWidestZoom(stream) {
+  try {
+    const tracks = stream && typeof stream.getVideoTracks === 'function' ? stream.getVideoTracks() : [];
+    const track = tracks && tracks[0];
+    if (!track || typeof track.getCapabilities !== 'function' || typeof track.applyConstraints !== 'function') return false;
+    const caps = track.getCapabilities() || {};
+    const zoom = caps.zoom;
+    if (!zoom || typeof zoom.min !== 'number' || !isFinite(zoom.min)) return false;
+    if (typeof zoom.max === 'number' && isFinite(zoom.max) && zoom.max <= zoom.min) return false;
+    const applied = track.applyConstraints({ advanced: [{ zoom: zoom.min }] });
+    await Promise.race([
+      Promise.resolve(applied).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 800)),
+    ]);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
 async function openCamera() {
   stopCameraTracks();
   if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
@@ -1689,6 +1856,7 @@ async function openCamera() {
         facingMode: wantRear ? { ideal: 'environment' } : 'user',
         width: { ideal: portrait ? 720 : 1280 },
         height: { ideal: portrait ? 1280 : 720 },
+        aspectRatio: { ideal: portrait ? 9 / 16 : 16 / 9 },
         frameRate: { ideal: 30, max: 60 },
       },
     });
@@ -1708,6 +1876,7 @@ async function openCamera() {
     }
   }
   S.stream = stream;
+  await applyWidestZoom(stream);
   el.video.hidden = false;
   el.video.muted = true;
   el.video.playsInline = true;
@@ -1842,6 +2011,8 @@ function showLiveScreen() {
   el.cards.className = 'cards mode-' + S.mode;
   el.squatCard.hidden = !(S.mode === 'squat' || S.mode === 'both');
   el.feetCard.hidden = !(S.mode === 'feet' || S.mode === 'both');
+  el.feetTitle.textContent = S.mode === 'both' ? '걸음 수' : '발 움직임 · 걸음 수';
+  el.footGuide.hidden = !(S.mode === 'feet' || S.mode === 'both');
   el.manual.className = 'manual mode-' + S.mode;
   el.manualSquat.hidden = !(S.mode === 'squat' || S.mode === 'both');
   el.manualFeet.hidden = !(S.mode === 'feet' || S.mode === 'both');
@@ -2044,13 +2215,14 @@ function init() {
 
 /* 테스트용 손잡이 (Playwright 검증에서 가상 관절 좌표를 흘려넣을 때 사용) */
 window.__postureHelperTest = {
-  S, squatT, feetT,
+  S, squatT, feetT, SENS, FEET,
   getToday: () => today,
   feed(lm, t) { processFrame(lm, t, 33); drawFrame(lm); },
   virtualPose,
   resetTrackers,
   stopLoop() { S.running = false; cancelAnimationFrame(rafId); },
   getLandmarker: () => landmarker,
+  openCamera, applyWidestZoom,
   setConfirmed, setDemo, setSensitivity, setStageBig, switchMode, updateModeTabs,
   drawOnly(lm) { drawFrame(lm); },
 };
